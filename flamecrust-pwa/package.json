@@ -1,0 +1,10 @@
+{
+  "name": "flamecrust-sales-pwa",
+  "version": "1.0.0",
+  "description": "Flame Crust Real-time Daily Sales PWA",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0"
+  }
+}

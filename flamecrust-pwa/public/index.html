@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Flame Crust — Live Sales</title>
+
+  <!-- PWA Meta Tags -->
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FC Sales" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <link rel="icon" type="image/png" href="/logo.png" />
+
+  <!-- Fonts: Inter / Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #090c15;
+      --card-bg: rgba(18, 24, 38, 0.75);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --primary: #f59e0b;
+      --primary-hover: #d97706;
+      --primary-glow: rgba(245, 158, 11, 0.25);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #10b981;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.12) 0%, transparent 60%),
+        radial-gradient(circle at 100% 100%, rgba(16, 185, 129, 0.05) 0%, transparent 50%);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Screen Transitions */
+    .screen {
+      display: none;
+      width: 100%;
+      min-height: 100vh;
+      flex-direction: column;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ==================================================== */
+    /* 1. PIN LOCK SCREEN                                   */
+    /* ==================================================== */
+    #pinScreen {
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .pin-container {
+      width: 100%;
+      max-width: 340px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .brand-logo {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      border: 3px solid var(--primary);
+      box-shadow: 0 0 28px var(--primary-glow);
+      margin-bottom: 16px;
+      object-fit: cover;
+      background: #000;
+    }
+
+    .brand-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .brand-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .pin-dots {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: transparent;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .pin-dot.filled {
+      background: var(--primary);
+      border-color: var(--primary);
+      box-shadow: 0 0 12px var(--primary-glow);
+      transform: scale(1.15);
+    }
+
+    .pin-error {
+      color: var(--danger);
+      font-size: 13px;
+      height: 18px;
+      margin-bottom: 12px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .pin-error.visible {
+      opacity: 1;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      width: 100%;
+    }
+
+    .key-btn {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
+      font-size: 22px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .key-btn:active {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: var(--primary);
+      transform: scale(0.94);
+    }
+
+    .key-btn.action {
+      background: transparent;
+      border-color: transparent;
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+
+    /* ==================================================== */
+    /* 2. MAIN DASHBOARD SCREEN                             */
+    /* ==================================================== */
+    #dashScreen {
+      padding: 16px 18px 40px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* App Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--card-border);
+      margin-bottom: 18px;
+    }
+
+    .brand-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge img {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid var(--primary);
+    }
+
+    .brand-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--primary);
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 20px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.4;
+        transform: scale(0.85);
+      }
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Date Bar & 6 AM Cycle */
+    .date-section {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(12px);
+    }
+
+    .business-cycle-tag {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .date-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .date-nav-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--card-border);
+      color: #fff;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .date-nav-btn:active {
+      background: var(--primary);
+      color: #000;
+      border-color: var(--primary);
+    }
+
+    .date-display {
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      text-align: center;
+      flex: 1;
+    }
+
+    .date-picker-wrapper {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-picker-input {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      color: #fff;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .date-picker-input:focus {
+      border-color: var(--primary);
+    }
+
+    /* THE TWO HERO CARDS */
+    .cards-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .hero-card {
+      border-radius: 20px;
+      padding: 22px 20px;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      transition: transform 0.2s;
+    }
+
+    .hero-card.sales {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(18, 24, 38, 0.95) 100%);
+      border: 1.5px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .hero-card.sales::after {
+      content: '';
+      position: absolute;
+      top: -30px;
+      right: -30px;
+      width: 120px;
+      height: 120px;
+      background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-card.orders {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(18, 24, 38, 0.95) 100%);
+      border: 1.5px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .card-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-icon {
+      font-size: 16px;
+    }
+
+    .hero-card.sales .card-label {
+      color: #fbbf24;
+    }
+
+    .hero-card.orders .card-label {
+      color: #34d399;
+    }
+
+    .card-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1.1;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .card-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ORDER TYPE BREAKDOWN CARDS (Delivery, Dine In, Takeaway) */
+    .breakdown-section {
+      margin-bottom: 22px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-badge {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: var(--primary);
+    }
+
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 420px) {
+      .breakdown-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+    }
+
+    .breakdown-card {
+      border-radius: 16px;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .breakdown-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .breakdown-card.delivery {
+      border-color: rgba(59, 130, 246, 0.35);
+      background: linear-gradient(145deg, rgba(59, 130, 246, 0.12) 0%, rgba(18, 24, 38, 0.95) 100%);
+    }
+
+    .breakdown-card.dinein {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.12) 0%, rgba(18, 24, 38, 0.95) 100%);
+    }
+
+    .breakdown-card.takeaway {
+      border-color: rgba(245, 158, 11, 0.35);
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.12) 0%, rgba(18, 24, 38, 0.95) 100%);
+    }
+
+    .breakdown-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .breakdown-icon {
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .breakdown-type {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .breakdown-card.delivery .breakdown-type {
+      color: #60a5fa;
+    }
+
+    .breakdown-card.dinein .breakdown-type {
+      color: #34d399;
+    }
+
+    .breakdown-card.takeaway .breakdown-type {
+      color: #fbbf24;
+    }
+
+    .breakdown-val {
+      font-family: 'Outfit', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.4px;
+      line-height: 1.2;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .breakdown-orders {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 500;
+    }
+
+    /* CONNECTED DEVICES SECTION */
+    .devices-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 22px;
+      backdrop-filter: blur(12px);
+    }
+
+    .devices-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .devices-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .devices-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .devices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .device-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+    }
+
+    .device-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .device-icon {
+      font-size: 18px;
+    }
+
+    .device-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .device-orders {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .device-sales {
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fbbf24;
+    }
+
+    /* History Section */
+    .history-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 16px;
+      backdrop-filter: blur(12px);
+    }
+
+    .history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .history-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .history-item:active,
+    .history-item.active {
+      border-color: var(--primary);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
+    .item-date {
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .item-orders {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .item-amount {
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fbbf24;
+      text-align: right;
+    }
+
+    .footer-bar {
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .powered-by-wrapper {
+      margin-top: 18px;
+      text-align: center;
+      padding-top: 14px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    .powered-by-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.2s;
+    }
+
+    .powered-by-link span {
+      color: var(--primary);
+      font-weight: 700;
+      transition: color 0.2s;
+    }
+
+    .powered-by-link:hover,
+    .powered-by-link:active {
+      color: #fff;
+    }
+
+    .powered-by-link:hover span,
+    .powered-by-link:active span {
+      color: #fbbf24;
+      text-decoration: underline;
+    }
+
+    .spin {
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      from {
+        transform: rotate(0deg);
+      }
+
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ==================================================== -->
+  <!-- SCREEN 1: PIN CODE (1813)                            -->
+  <!-- ==================================================== -->
+  <section id="pinScreen" class="screen active">
+    <div class="pin-container">
+      <img src="/logo.png" alt="Flame Crust" class="brand-logo" onerror="this.style.display='none'" />
+      <h1 class="brand-title">Flame Crust</h1>
+      <p class="brand-subtitle">Enter 4-Digit Owner PIN to View Sales</p>
+
+      <div class="pin-dots">
+        <div class="pin-dot" id="dot0"></div>
+        <div class="pin-dot" id="dot1"></div>
+        <div class="pin-dot" id="dot2"></div>
+        <div class="pin-dot" id="dot3"></div>
+      </div>
+
+      <div class="pin-error" id="pinError">Invalid PIN. Try again.</div>
+
+      <div class="keypad">
+        <button class="key-btn" onclick="pressDigit('1')">1</button>
+        <button class="key-btn" onclick="pressDigit('2')">2</button>
+        <button class="key-btn" onclick="pressDigit('3')">3</button>
+        <button class="key-btn" onclick="pressDigit('4')">4</button>
+        <button class="key-btn" onclick="pressDigit('5')">5</button>
+        <button class="key-btn" onclick="pressDigit('6')">6</button>
+        <button class="key-btn" onclick="pressDigit('7')">7</button>
+        <button class="key-btn" onclick="pressDigit('8')">8</button>
+        <button class="key-btn" onclick="pressDigit('9')">9</button>
+        <button class="key-btn action" onclick="clearPin()">Clear</button>
+        <button class="key-btn" onclick="pressDigit('0')">0</button>
+        <button class="key-btn action" onclick="deleteDigit()">⌫</button>
+      </div>
+
+      <div style="margin-top: 24px; text-align: center;">
+        <a href="https://azanasghar.me" target="_blank" rel="noopener noreferrer" class="powered-by-link">
+          Powered By : <span>azanasghar.me</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================================================== -->
+  <!-- SCREEN 2: LIVE SALES DASHBOARD                       -->
+  <!-- ==================================================== -->
+  <section id="dashScreen" class="screen">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand-badge">
+        <img src="/logo.png" alt="DF" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-name">Flame Crust</div>
+          <div class="brand-sub">Owner Portal</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="status-pill">
+          <span class="pulse-dot"></span>
+          <span id="syncStatus">Online</span>
+        </div>
+        <button class="icon-btn" onclick="lockScreen()" title="Lock Screen">🔒</button>
+      </div>
+    </header>
+
+    <!-- Business Day & Date Selection (6:00 AM - 6:00 AM Flow) -->
+    <div class="date-section">
+      <div class="business-cycle-tag">
+        <span>Business Day (6 AM — 6 AM)</span>
+        <span id="dayTag">Today</span>
+      </div>
+
+      <div class="date-nav">
+        <button class="date-nav-btn" onclick="shiftDay(-1)">‹ Prev</button>
+        <div class="date-display" id="dateDisplay">Loading...</div>
+        <button class="date-nav-btn" onclick="shiftDay(1)" id="nextBtn">Next ›</button>
+      </div>
+
+      <div class="date-picker-wrapper">
+        <input type="date" id="calendarInput" class="date-picker-input" onchange="pickDate(this.value)" />
+        <button class="date-nav-btn" onclick="resetToToday()">Today</button>
+      </div>
+    </div>
+
+    <!-- The 2 Big Hero Cards -->
+    <div class="cards-grid">
+      <!-- 1. Total Sales Card -->
+      <div class="hero-card sales">
+        <div class="card-top">
+          <span class="card-label">
+            <span class="card-icon">💰</span> Grand Total Sales
+          </span>
+          <span class="card-meta">PKR</span>
+        </div>
+        <div class="card-value" id="totalSalesVal">PKR 0</div>
+        <div class="card-meta" id="salesSub">Calculated from 6:00 AM boundary</div>
+      </div>
+
+      <!-- 2. Total Orders Card -->
+      <div class="hero-card orders">
+        <div class="card-top">
+          <span class="card-label">
+            <span class="card-icon">🧾</span> Total Orders
+          </span>
+          <span class="card-meta" id="avgOrderVal">Avg: PKR 0</span>
+        </div>
+        <div class="card-value" id="totalOrdersVal">0</div>
+        <div class="card-meta" id="ordersSub">Active business day orders</div>
+      </div>
+    </div>
+
+    <!-- 3 Order Type Breakdown Cards (Delivery, Dine In, Takeaway) -->
+    <div class="breakdown-section">
+      <div class="section-head">
+        <span class="section-title">
+          <span>📊</span> Order Types Breakdown
+        </span>
+        <span class="section-badge">All Devices</span>
+      </div>
+
+      <div class="breakdown-grid">
+        <!-- 1. Delivery Card -->
+        <div class="breakdown-card delivery">
+          <div class="breakdown-top">
+            <span class="breakdown-icon">🛵</span>
+            <span class="breakdown-type">Delivery</span>
+          </div>
+          <div class="breakdown-val" id="deliverySalesVal">PKR 0</div>
+          <div class="breakdown-orders" id="deliveryOrdersVal">0 Orders</div>
+        </div>
+
+        <!-- 2. Dine In Card -->
+        <div class="breakdown-card dinein">
+          <div class="breakdown-top">
+            <span class="breakdown-icon">🍽️</span>
+            <span class="breakdown-type">Dine In</span>
+          </div>
+          <div class="breakdown-val" id="dineInSalesVal">PKR 0</div>
+          <div class="breakdown-orders" id="dineInOrdersVal">0 Orders</div>
+        </div>
+
+        <!-- 3. Takeaway Card -->
+        <div class="breakdown-card takeaway">
+          <div class="breakdown-top">
+            <span class="breakdown-icon">🥡</span>
+            <span class="breakdown-type">Takeaway</span>
+          </div>
+          <div class="breakdown-val" id="takeawaySalesVal">PKR 0</div>
+          <div class="breakdown-orders" id="takeawayOrdersVal">0 Orders</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Synced POS Devices List (PC, Laptop, etc.) -->
+    <div class="devices-card" id="devicesSection" style="display: none;">
+      <div class="devices-head">
+        <span class="devices-title">
+          <span>🖥️</span> Connected POS Terminals
+        </span>
+        <span class="devices-badge" id="devicesBadge">0 Terminals</span>
+      </div>
+      <div class="devices-list" id="devicesList"></div>
+    </div>
+
+    <!-- Past Days History (Contacting Online DB) -->
+    <div class="history-card">
+      <div class="history-head">
+        <div class="history-title">Recent Days (Online Cloud Data)</div>
+        <button class="icon-btn" onclick="refreshData()" id="refreshBtn" title="Refresh Now">🔄</button>
+      </div>
+
+      <div class="history-list" id="historyList">
+        <div style="text-align: center; color: var(--text-muted); font-size: 13px; padding: 20px;">
+          Fetching past days from online database...
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer-bar">
+      <span id="lastUpdated">Updated: Just now</span>
+      <span>Flame Crust POS • PWA</span>
+    </footer>
+
+    <div class="powered-by-wrapper">
+      <a href="https://azanasghar.me" target="_blank" rel="noopener noreferrer" class="powered-by-link">
+        Powered By : <span>azanasghar.me</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- Script Logic -->
+  <script>
+    const CORRECT_PIN = '0300';
+    let enteredPin = '';
+    let currentBusinessDate = '';
+    let selectedDate = '';
+    let isFetching = false;
+    let pollInterval = null;
+
+    // --- 1. Business Day Calculation (6 AM to 6 AM) ---
+    function getBusinessDate(dateObj = new Date()) {
+      const d = new Date(dateObj);
+      if (d.getHours() < 6) {
+        d.setDate(d.getDate() - 1);
+      }
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDisplayDate(dateStr) {
+      if (!dateStr) return '';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const options = { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' };
+      return dt.toLocaleDateString('en-GB', options);
+    }
+
+    // --- 2. PIN Management ---
+    function pressDigit(d) {
+      if (enteredPin.length < 4) {
+        enteredPin += d;
+        updateDots();
+        if (enteredPin.length === 4) {
+          validatePin();
+        }
+      }
+    }
+
+    function deleteDigit() {
+      if (enteredPin.length > 0) {
+        enteredPin = enteredPin.slice(0, -1);
+        updateDots();
+      }
+    }
+
+    function clearPin() {
+      enteredPin = '';
+      updateDots();
+    }
+
+    function updateDots() {
+      for (let i = 0; i < 4; i++) {
+        const dot = document.getElementById(`dot${i}`);
+        if (dot) {
+          dot.classList.toggle('filled', i < enteredPin.length);
+        }
+      }
+    }
+
+    function validatePin() {
+      if (enteredPin === CORRECT_PIN) {
+        sessionStorage.setItem('df_auth', 'true');
+        showDashboard();
+      } else {
+        const err = document.getElementById('pinError');
+        err.classList.add('visible');
+        navigator.vibrate?.([100, 50, 100]);
+        setTimeout(() => {
+          clearPin();
+          err.classList.remove('visible');
+        }, 800);
+      }
+    }
+
+    function lockScreen() {
+      sessionStorage.removeItem('df_auth');
+      clearInterval(pollInterval);
+      document.getElementById('dashScreen').classList.remove('active');
+      document.getElementById('pinScreen').classList.add('active');
+      clearPin();
+    }
+
+    // Keyboard support for PIN
+    window.addEventListener('keydown', (e) => {
+      if (document.getElementById('pinScreen').classList.contains('active')) {
+        if (/^[0-9]$/.test(e.key)) {
+          pressDigit(e.key);
+        } else if (e.key === 'Backspace') {
+          deleteDigit();
+        } else if (e.key === 'Escape') {
+          clearPin();
+        }
+      }
+    });
+
+    // --- 3. Dashboard Navigation & Fetching ---
+    function showDashboard() {
+      document.getElementById('pinScreen').classList.remove('active');
+      document.getElementById('dashScreen').classList.add('active');
+
+      currentBusinessDate = getBusinessDate(new Date());
+      selectedDate = currentBusinessDate;
+      document.getElementById('calendarInput').value = selectedDate;
+
+      fetchDateData(selectedDate);
+      fetchHistory();
+
+      clearInterval(pollInterval);
+      pollInterval = setInterval(() => {
+        // Only auto-poll if viewing today's business day
+        if (selectedDate === currentBusinessDate) {
+          fetchDateData(selectedDate, true);
+        }
+      }, 30000); // 30 sec auto-poll
+    }
+
+    function shiftDay(delta) {
+      const [y, m, d] = selectedDate.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + delta);
+      const nextDateStr = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+
+      // Do not allow picking future dates beyond current business day
+      if (nextDateStr > currentBusinessDate) return;
+
+      selectedDate = nextDateStr;
+      document.getElementById('calendarInput').value = selectedDate;
+      fetchDateData(selectedDate);
+    }
+
+    function pickDate(val) {
+      if (!val) return;
+      selectedDate = val;
+      fetchDateData(selectedDate);
+    }
+
+    function resetToToday() {
+      selectedDate = currentBusinessDate;
+      document.getElementById('calendarInput').value = selectedDate;
+      fetchDateData(selectedDate);
+    }
+
+    async function fetchDateData(dateStr, isSilent = false) {
+      if (isFetching && !isSilent) return;
+      isFetching = true;
+
+      // Update UI Header
+      const isToday = (dateStr === currentBusinessDate);
+      document.getElementById('dayTag').innerText = isToday ? 'Today' : 'Past Day';
+      document.getElementById('dateDisplay').innerText = formatDisplayDate(dateStr);
+      document.getElementById('nextBtn').style.opacity = isToday ? '0.3' : '1';
+      document.getElementById('nextBtn').style.pointerEvents = isToday ? 'none' : 'auto';
+
+      if (!isSilent) {
+        document.getElementById('totalSalesVal').innerText = 'Loading...';
+        document.getElementById('totalOrdersVal').innerText = '...';
+        document.getElementById('deliverySalesVal').innerText = '...';
+        document.getElementById('deliveryOrdersVal').innerText = '...';
+        document.getElementById('dineInSalesVal').innerText = '...';
+        document.getElementById('dineInOrdersVal').innerText = '...';
+        document.getElementById('takeawaySalesVal').innerText = '...';
+        document.getElementById('takeawayOrdersVal').innerText = '...';
+      }
+
+      try {
+        const res = await fetch(`/api/sales?date=${dateStr}&pin=${CORRECT_PIN}`);
+        const result = await res.json();
+
+        if (result.success && result.data) {
+          const sales = Number(result.data.total_sales || 0);
+          const orders = parseInt(result.data.total_orders || 0, 10);
+
+          const delSales = Number(result.data.delivery_sales || 0);
+          const delOrders = parseInt(result.data.delivery_orders || 0, 10);
+
+          const dineSales = Number(result.data.dine_in_sales || 0);
+          const dineOrders = parseInt(result.data.dine_in_orders || 0, 10);
+
+          const takeSales = Number(result.data.takeaway_sales || 0);
+          const takeOrders = parseInt(result.data.takeaway_orders || 0, 10);
+
+          // 1. Hero Grand Totals
+          document.getElementById('totalSalesVal').innerText = `PKR ${sales.toLocaleString('en-PK')}`;
+          document.getElementById('totalOrdersVal').innerText = `${orders.toLocaleString('en-PK')} Orders`;
+
+          // 2. Breakdown Cards
+          document.getElementById('deliverySalesVal').innerText = `PKR ${delSales.toLocaleString('en-PK')}`;
+          document.getElementById('deliveryOrdersVal').innerText = `${delOrders.toLocaleString('en-PK')} Orders`;
+
+          document.getElementById('dineInSalesVal').innerText = `PKR ${dineSales.toLocaleString('en-PK')}`;
+          document.getElementById('dineInOrdersVal').innerText = `${dineOrders.toLocaleString('en-PK')} Orders`;
+
+          document.getElementById('takeawaySalesVal').innerText = `PKR ${takeSales.toLocaleString('en-PK')}`;
+          document.getElementById('takeawayOrdersVal').innerText = `${takeOrders.toLocaleString('en-PK')} Orders`;
+
+          const aov = orders > 0 ? Math.round(sales / orders) : 0;
+          document.getElementById('avgOrderVal').innerText = `Avg: PKR ${aov.toLocaleString('en-PK')}`;
+          document.getElementById('salesSub').innerText = isToday
+            ? 'Live updated across all active POS devices'
+            : `Completed business day (${dateStr})`;
+
+          // 3. Connected Devices Breakdown
+          const devicesSec = document.getElementById('devicesSection');
+          const devicesList = document.getElementById('devicesList');
+          const devicesBadge = document.getElementById('devicesBadge');
+
+          if (Array.isArray(result.data.devices) && result.data.devices.length > 0) {
+            devicesSec.style.display = 'block';
+            devicesBadge.innerText = `${result.data.devices.length} Terminal${result.data.devices.length > 1 ? 's' : ''}`;
+            devicesList.innerHTML = '';
+            result.data.devices.forEach(dev => {
+              const row = document.createElement('div');
+              row.className = 'device-row';
+              const nameLower = (dev.device_name || '').toLowerCase();
+              const devIcon = nameLower.includes('laptop') ? '💻' : '🖥️';
+              const devSales = Number(dev.total_sales || 0).toLocaleString('en-PK');
+              const devOrders = parseInt(dev.total_orders || 0, 10);
+
+              row.innerHTML = `
+                <div class="device-info">
+                  <span class="device-icon">${devIcon}</span>
+                  <div>
+                    <div class="device-name">${dev.device_name || dev.device_id || 'POS Terminal'}</div>
+                    <div class="device-orders">${devOrders} orders synced</div>
+                  </div>
+                </div>
+                <div class="device-sales">PKR ${devSales}</div>
+              `;
+              devicesList.appendChild(row);
+            });
+          } else {
+            devicesSec.style.display = 'none';
+          }
+
+          const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          document.getElementById('lastUpdated').innerText = `Updated: ${nowTime}`;
+        } else {
+          document.getElementById('totalSalesVal').innerText = 'PKR 0';
+          document.getElementById('totalOrdersVal').innerText = '0 Orders';
+          document.getElementById('deliverySalesVal').innerText = 'PKR 0';
+          document.getElementById('deliveryOrdersVal').innerText = '0 Orders';
+          document.getElementById('dineInSalesVal').innerText = 'PKR 0';
+          document.getElementById('dineInOrdersVal').innerText = '0 Orders';
+          document.getElementById('takeawaySalesVal').innerText = 'PKR 0';
+          document.getElementById('takeawayOrdersVal').innerText = '0 Orders';
+          document.getElementById('avgOrderVal').innerText = 'Avg: PKR 0';
+          document.getElementById('devicesSection').style.display = 'none';
+        }
+      } catch (err) {
+        console.error('Fetch sales error:', err);
+        if (!isSilent) {
+          document.getElementById('totalSalesVal').innerText = 'Offline / Error';
+          document.getElementById('deliverySalesVal').innerText = 'PKR 0';
+          document.getElementById('dineInSalesVal').innerText = 'PKR 0';
+          document.getElementById('takeawaySalesVal').innerText = 'PKR 0';
+        }
+      } finally {
+        isFetching = false;
+      }
+    }
+
+    async function fetchHistory() {
+      const listEl = document.getElementById('historyList');
+      try {
+        const res = await fetch(`/api/sales?history=true&pin=${CORRECT_PIN}`);
+        const result = await res.json();
+
+        if (result.success && Array.isArray(result.history) && result.history.length > 0) {
+          listEl.innerHTML = '';
+          result.history.forEach(item => {
+            const row = document.createElement('div');
+            row.className = `history-item ${item.business_date === selectedDate ? 'active' : ''}`;
+            row.onclick = () => {
+              selectedDate = item.business_date;
+              document.getElementById('calendarInput').value = selectedDate;
+              fetchDateData(selectedDate);
+              // Highlight selected
+              document.querySelectorAll('.history-item').forEach(el => el.classList.remove('active'));
+              row.classList.add('active');
+            };
+
+            const salesNum = Number(item.total_sales || 0).toLocaleString('en-PK');
+            const ordersNum = parseInt(item.total_orders || 0, 10);
+
+            row.innerHTML = `
+              <div>
+                <div class="item-date">${formatDisplayDate(item.business_date)}</div>
+                <div class="item-orders">${ordersNum} orders completed</div>
+              </div>
+              <div class="item-amount">PKR ${salesNum}</div>
+            `;
+            listEl.appendChild(row);
+          });
+        } else {
+          listEl.innerHTML = `<div style="text-align: center; color: var(--text-muted); font-size: 13px; padding: 15px;">No historical cloud records found yet.</div>`;
+        }
+      } catch (err) {
+        listEl.innerHTML = `<div style="text-align: center; color: var(--text-muted); font-size: 13px; padding: 15px;">Cloud history unavailable offline.</div>`;
+      }
+    }
+
+    function refreshData() {
+      const btn = document.getElementById('refreshBtn');
+      btn.classList.add('spin');
+      Promise.all([
+        fetchDateData(selectedDate),
+        fetchHistory()
+      ]).finally(() => {
+        setTimeout(() => btn.classList.remove('spin'), 600);
+      });
+    }
+
+    // --- 4. Service Worker (PWA Installation & Auto-Update) ---
+    if ('serviceWorker' in navigator) {
+      let refreshing = false;
+
+      // Auto-reload once new service worker activates and takes control
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!refreshing) {
+          refreshing = true;
+          window.location.reload();
+        }
+      });
+
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').then((reg) => {
+          // Check Vercel for new deployment immediately on app open
+          reg.update();
+
+          // Also check for updates when user opens/returns to the app from background
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+              reg.update();
+            }
+          });
+        }).catch((err) => {
+          console.warn('PWA ServiceWorker registration failed:', err);
+        });
+      });
+    }
+
+    // Check existing auth in session
+    if (sessionStorage.getItem('df_auth') === 'true') {
+      showDashboard();
+    }
+  </script>
+</body>
+
+</html>
