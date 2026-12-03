@@ -15,6 +15,11 @@ CREATE TABLE IF NOT EXISTS daily_sales_v2 (
   dine_in_orders INTEGER NOT NULL DEFAULT 0,
   takeaway_sales NUMERIC(14, 2) NOT NULL DEFAULT 0.00,
   takeaway_orders INTEGER NOT NULL DEFAULT 0,
+  daily_expenses NUMERIC(14, 2) NOT NULL DEFAULT 0.00,
+  expenses_count INTEGER NOT NULL DEFAULT 0,
+  opening_balance NUMERIC(14, 2) NOT NULL DEFAULT 0.00,
+  shift_open BOOLEAN NOT NULL DEFAULT false,
+  expense_items JSONB NOT NULL DEFAULT '[]'::jsonb,
   last_sync_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   PRIMARY KEY (business_date, device_id)
@@ -69,3 +74,10 @@ SELECT
   updated_at
 FROM daily_sales
 ON CONFLICT (business_date, device_id) DO NOTHING;
+
+-- 3. Upgrade existing daily_sales_v2 tables safely with Expenses & Opening Balance columns
+ALTER TABLE daily_sales_v2 ADD COLUMN IF NOT EXISTS daily_expenses NUMERIC(14, 2) NOT NULL DEFAULT 0.00;
+ALTER TABLE daily_sales_v2 ADD COLUMN IF NOT EXISTS expenses_count INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE daily_sales_v2 ADD COLUMN IF NOT EXISTS opening_balance NUMERIC(14, 2) NOT NULL DEFAULT 0.00;
+ALTER TABLE daily_sales_v2 ADD COLUMN IF NOT EXISTS shift_open BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE daily_sales_v2 ADD COLUMN IF NOT EXISTS expense_items JSONB NOT NULL DEFAULT '[]'::jsonb;

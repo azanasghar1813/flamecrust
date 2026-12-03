@@ -37,7 +37,12 @@ export default async function handler(req, res) {
       dine_in_sales = 0,
       dine_in_orders = 0,
       takeaway_sales = 0,
-      takeaway_orders = 0
+      takeaway_orders = 0,
+      daily_expenses = 0,
+      expenses_count = 0,
+      opening_balance = 0,
+      shift_open = false,
+      expense_items = []
     } = req.body;
 
     if (!business_date) {
@@ -52,31 +57,59 @@ export default async function handler(req, res) {
     const numericDineInOrders = Math.max(0, parseInt(dine_in_orders, 10) || 0);
     const numericTakeawaySales = Math.max(0, Number(takeaway_sales) || 0);
     const numericTakeawayOrders = Math.max(0, parseInt(takeaway_orders, 10) || 0);
+    const numericDailyExpenses = Math.max(0, Number(daily_expenses) || 0);
+    const numericExpensesCount = Math.max(0, parseInt(expenses_count, 10) || 0);
+    const numericOpeningBalance = Math.max(0, Number(opening_balance) || 0);
+    const boolShiftOpen = Boolean(shift_open);
+    const safeExpenseItems = Array.isArray(expense_items)
+      ? expense_items.slice(0, 50).map((e) => ({
+          category: String(e?.category || 'Expense'),
+          amount: Math.max(0, Number(e?.amount) || 0),
+          description: e?.description ? String(e.description) : ''
+        }))
+      : [];
 
     const nowIso = new Date().toISOString();
 
-    // 1. Try Upserting into daily_sales_v2 (Supports multi-device & breakdowns)
+    const baseV2Payload = {
+      business_date,
+      device_id: String(device_id).trim() || 'primary',
+      device_name: String(device_name).trim() || 'POS Terminal',
+      total_sales: numericTotalSales,
+      total_orders: numericTotalOrders,
+      delivery_sales: numericDeliverySales,
+      delivery_orders: numericDeliveryOrders,
+      dine_in_sales: numericDineInSales,
+      dine_in_orders: numericDineInOrders,
+      takeaway_sales: numericTakeawaySales,
+      takeaway_orders: numericTakeawayOrders,
+      last_sync_at: nowIso,
+      updated_at: nowIso
+    };
+
+    // 1. Try Upserting into daily_sales_v2 (including expenses + opening balance)
     let v2Success = false;
-    const { error: v2Error } = await supabase
+    let { error: v2Error } = await supabase
       .from('daily_sales_v2')
       .upsert(
         {
-          business_date,
-          device_id: String(device_id).trim() || 'primary',
-          device_name: String(device_name).trim() || 'POS Terminal',
-          total_sales: numericTotalSales,
-          total_orders: numericTotalOrders,
-          delivery_sales: numericDeliverySales,
-          delivery_orders: numericDeliveryOrders,
-          dine_in_sales: numericDineInSales,
-          dine_in_orders: numericDineInOrders,
-          takeaway_sales: numericTakeawaySales,
-          takeaway_orders: numericTakeawayOrders,
-          last_sync_at: nowIso,
-          updated_at: nowIso
+          ...baseV2Payload,
+          daily_expenses: numericDailyExpenses,
+          expenses_count: numericExpensesCount,
+          opening_balance: numericOpeningBalance,
+          shift_open: boolShiftOpen,
+          expense_items: safeExpenseItems
         },
         { onConflict: 'business_date,device_id' }
       );
+
+    if (v2Error && /column|schema cache/i.test(String(v2Error.message || ''))) {
+      // Fallback if ALTER TABLE v2 columns haven't been run in Supabase yet
+      const retry = await supabase
+        .from('daily_sales_v2')
+        .upsert(baseV2Payload, { onConflict: 'business_date,device_id' });
+      v2Error = retry.error;
+    }
 
     if (!v2Error) {
       v2Success = true;

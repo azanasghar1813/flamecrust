@@ -542,6 +542,25 @@
       background: linear-gradient(145deg, rgba(245, 158, 11, 0.12) 0%, rgba(18, 24, 38, 0.95) 100%);
     }
 
+    .breakdown-card.expense {
+      border-color: rgba(244, 63, 94, 0.35);
+      background: linear-gradient(145deg, rgba(244, 63, 94, 0.12) 0%, rgba(18, 24, 38, 0.95) 100%);
+    }
+
+    .breakdown-card.opening {
+      border-color: rgba(245, 158, 11, 0.35);
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.12) 0%, rgba(18, 24, 38, 0.95) 100%);
+    }
+
+    .breakdown-card.net {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.12) 0%, rgba(18, 24, 38, 0.95) 100%);
+    }
+
+    .breakdown-card.expense .breakdown-type { color: #fb7185; }
+    .breakdown-card.opening .breakdown-type { color: #fbbf24; }
+    .breakdown-card.net .breakdown-type { color: #34d399; }
+
     .breakdown-top {
       display: flex;
       align-items: center;
@@ -920,6 +939,45 @@
       </div>
     </div>
 
+    <!-- 3 Finance & Shift Cards (Expenses, Opening Balance, Net After Expenses) -->
+    <div class="breakdown-section">
+      <div class="section-head">
+        <span class="section-title">
+          <span>💼</span> Shift &amp; Expense Summary
+        </span>
+        <span class="section-badge" id="shiftStatusBadge">No Shift</span>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="breakdown-card expense">
+          <div class="breakdown-top">
+            <span class="breakdown-icon">🧾</span>
+            <span class="breakdown-type">Expenses</span>
+          </div>
+          <div class="breakdown-val" id="dailyExpensesVal">PKR 0</div>
+          <div class="breakdown-orders" id="expensesCountVal">0 Entries</div>
+        </div>
+
+        <div class="breakdown-card opening">
+          <div class="breakdown-top">
+            <span class="breakdown-icon">🪙</span>
+            <span class="breakdown-type">Opening</span>
+          </div>
+          <div class="breakdown-val" id="openingBalanceVal">PKR 0</div>
+          <div class="breakdown-orders" id="shiftStatusVal">Drawer Float</div>
+        </div>
+
+        <div class="breakdown-card net">
+          <div class="breakdown-top">
+            <span class="breakdown-icon">📈</span>
+            <span class="breakdown-type">Net Sale</span>
+          </div>
+          <div class="breakdown-val" id="netAfterExpensesVal">PKR 0</div>
+          <div class="breakdown-orders">Sales - Expenses</div>
+        </div>
+      </div>
+    </div>
+
     <!-- 3 Order Type Breakdown Cards (Delivery, Dine In, Takeaway) -->
     <div class="breakdown-section">
       <div class="section-head">
@@ -960,6 +1018,17 @@
           <div class="breakdown-orders" id="takeawayOrdersVal">0 Orders</div>
         </div>
       </div>
+    </div>
+
+    <!-- Daily Expense Breakdown List -->
+    <div class="devices-card" id="expenseDetailsSection" style="display: none;">
+      <div class="devices-head">
+        <span class="devices-title">
+          <span>🧾</span> Today's Expense Details
+        </span>
+        <span class="devices-badge" id="expenseDetailsBadge">0 Items</span>
+      </div>
+      <div class="devices-list" id="expenseDetailsList"></div>
     </div>
 
     <!-- Synced POS Devices List (PC, Laptop, etc.) -->
@@ -1164,6 +1233,9 @@
         document.getElementById('dineInOrdersVal').innerText = '...';
         document.getElementById('takeawaySalesVal').innerText = '...';
         document.getElementById('takeawayOrdersVal').innerText = '...';
+        document.getElementById('dailyExpensesVal').innerText = '...';
+        document.getElementById('openingBalanceVal').innerText = '...';
+        document.getElementById('netAfterExpensesVal').innerText = '...';
       }
 
       try {
@@ -1183,9 +1255,51 @@
           const takeSales = Number(result.data.takeaway_sales || 0);
           const takeOrders = parseInt(result.data.takeaway_orders || 0, 10);
 
+          const dailyExp = Number(result.data.daily_expenses || 0);
+          const expCount = parseInt(result.data.expenses_count || 0, 10);
+          const openBal = Number(result.data.opening_balance || 0);
+          const isShiftOpen = Boolean(result.data.shift_open);
+          const netSale = Number(result.data.net_after_expenses ?? (sales - dailyExp));
+
           // 1. Hero Grand Totals
           document.getElementById('totalSalesVal').innerText = `PKR ${sales.toLocaleString('en-PK')}`;
           document.getElementById('totalOrdersVal').innerText = `${orders.toLocaleString('en-PK')} Orders`;
+
+          // 1b. Shift & Expense Summary
+          document.getElementById('dailyExpensesVal').innerText = `PKR ${dailyExp.toLocaleString('en-PK')}`;
+          document.getElementById('expensesCountVal').innerText = `${expCount} ${expCount === 1 ? 'Entry' : 'Entries'}`;
+          document.getElementById('openingBalanceVal').innerText = `PKR ${openBal.toLocaleString('en-PK')}`;
+          document.getElementById('shiftStatusVal').innerText = isShiftOpen ? 'Shift Active' : (openBal > 0 ? 'Shift Recorded' : 'No Shift');
+          document.getElementById('shiftStatusBadge').innerText = isShiftOpen ? 'Shift Open' : (openBal > 0 ? 'Closed' : 'Optional');
+          document.getElementById('netAfterExpensesVal').innerText = `${netSale < 0 ? '-' : ''}PKR ${Math.abs(netSale).toLocaleString('en-PK')}`;
+
+          const expSec = document.getElementById('expenseDetailsSection');
+          const expList = document.getElementById('expenseDetailsList');
+          const expBadge = document.getElementById('expenseDetailsBadge');
+          const expItems = Array.isArray(result.data.expense_items) ? result.data.expense_items : [];
+          if (expItems.length > 0) {
+            expSec.style.display = 'block';
+            expBadge.innerText = `${expItems.length} Item${expItems.length > 1 ? 's' : ''}`;
+            expList.innerHTML = '';
+            expItems.forEach(item => {
+              const row = document.createElement('div');
+              row.className = 'device-row';
+              const amt = Number(item.amount || 0).toLocaleString('en-PK');
+              row.innerHTML = `
+                <div class="device-info">
+                  <span class="device-icon">💸</span>
+                  <div>
+                    <div class="device-name">${item.category || 'Expense'}</div>
+                    <div class="device-orders">${item.description || 'Store / Kitchen expense'}</div>
+                  </div>
+                </div>
+                <div class="device-sales" style="color:#fb7185;">PKR ${amt}</div>
+              `;
+              expList.appendChild(row);
+            });
+          } else {
+            expSec.style.display = 'none';
+          }
 
           // 2. Breakdown Cards
           document.getElementById('deliverySalesVal').innerText = `PKR ${delSales.toLocaleString('en-PK')}`;
@@ -1248,6 +1362,13 @@
           document.getElementById('takeawaySalesVal').innerText = 'PKR 0';
           document.getElementById('takeawayOrdersVal').innerText = '0 Orders';
           document.getElementById('avgOrderVal').innerText = 'Avg: PKR 0';
+          document.getElementById('dailyExpensesVal').innerText = 'PKR 0';
+          document.getElementById('expensesCountVal').innerText = '0 Entries';
+          document.getElementById('openingBalanceVal').innerText = 'PKR 0';
+          document.getElementById('shiftStatusVal').innerText = 'Drawer Float';
+          document.getElementById('shiftStatusBadge').innerText = 'No Shift';
+          document.getElementById('netAfterExpensesVal').innerText = 'PKR 0';
+          document.getElementById('expenseDetailsSection').style.display = 'none';
           document.getElementById('devicesSection').style.display = 'none';
         }
       } catch (err) {

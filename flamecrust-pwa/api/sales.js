@@ -46,6 +46,11 @@ export default async function handler(req, res) {
         let dine_in_orders = 0;
         let takeaway_sales = 0;
         let takeaway_orders = 0;
+        let daily_expenses = 0;
+        let expenses_count = 0;
+        let opening_balance = 0;
+        let shift_open = false;
+        let expense_items = [];
         let latestUpdate = v2Rows[0].updated_at;
         const devices = [];
 
@@ -58,6 +63,13 @@ export default async function handler(req, res) {
           dine_in_orders += Number(row.dine_in_orders || 0);
           takeaway_sales += Number(row.takeaway_sales || 0);
           takeaway_orders += Number(row.takeaway_orders || 0);
+          daily_expenses = Math.max(daily_expenses, Number(row.daily_expenses || 0));
+          expenses_count = Math.max(expenses_count, Number(row.expenses_count || 0));
+          opening_balance = Math.max(opening_balance, Number(row.opening_balance || 0));
+          if (row.shift_open) shift_open = true;
+          if (Array.isArray(row.expense_items) && row.expense_items.length > expense_items.length) {
+            expense_items = row.expense_items;
+          }
           if (row.updated_at > latestUpdate) latestUpdate = row.updated_at;
           devices.push({
             device_id: row.device_id,
@@ -77,6 +89,12 @@ export default async function handler(req, res) {
           dine_in_orders,
           takeaway_sales,
           takeaway_orders,
+          daily_expenses,
+          expenses_count,
+          opening_balance,
+          shift_open,
+          net_after_expenses: total_sales - daily_expenses,
+          expense_items,
           devices,
           updated_at: latestUpdate
         };
@@ -117,6 +135,12 @@ export default async function handler(req, res) {
         dine_in_orders: 0,
         takeaway_sales: 0,
         takeaway_orders: 0,
+        daily_expenses: 0,
+        expenses_count: 0,
+        opening_balance: 0,
+        shift_open: false,
+        net_after_expenses: 0,
+        expense_items: [],
         devices: [],
         updated_at: null
       };
