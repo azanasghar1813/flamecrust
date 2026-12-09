@@ -8,8 +8,9 @@ import {
   Lock, Unlock, ShieldAlert, CheckCircle2,
   PlusCircle, MinusCircle, Pencil
 } from "lucide-react"
-import { useOrderStore } from "../store/orderStore"
+import { useOrderStore, mapHistoryDetailToOrder } from "../store/orderStore"
 import type { Order } from "../store/orderStore"
+import { fetchOrderDetail } from "../api/historyApi"
 import { usePosStore } from "../store/posStore"
 import { useAuthStore } from "../store/authStore"
 
@@ -61,13 +62,31 @@ export const RecentOrdersModal: React.FC<RecentOrdersModalProps> = ({ isOpen, on
     }
   }, [isOpen])
 
-  // Sync selectedOrder when orders store updates (e.g. after locking)
+  // Sync selectedOrder when orders store updates (e.g. after locking) without wiping hydrated timeline/auditLog
   useEffect(() => {
     if (selectedOrder) {
       const updated = orders.find(o => o.id === selectedOrder.id)
-      if (updated) setSelectedOrder(updated)
+      if (updated) {
+        setSelectedOrder(prev => prev ? {
+          ...updated,
+          timeline: updated.timeline?.length ? updated.timeline : prev.timeline,
+          auditLog: updated.auditLog?.length ? updated.auditLog : prev.auditLog
+        } : updated)
+      }
     }
   }, [orders])
+
+  const handleSelectOrder = async (order: Order) => {
+    setSelectedOrder(order)
+    try {
+      const res = await fetchOrderDetail(order.id)
+      if (res.success && res.data) {
+        setSelectedOrder(mapHistoryDetailToOrder(res.data, res.data))
+      }
+    } catch {
+      // keep snapshot if detail fetch fails
+    }
+  }
 
   const handleClose = () => {
     // Unlock any order locked by this session when closing without editing
@@ -236,7 +255,7 @@ export const RecentOrdersModal: React.FC<RecentOrdersModalProps> = ({ isOpen, on
                 <motion.button
                   whileTap={{ scale: 0.98 }}
                   key={order.id}
-                  onClick={() => setSelectedOrder(order)}
+                  onClick={() => handleSelectOrder(order)}
                   className={`w-full text-left p-3 rounded-2xl border transition-all ${
                     isActive ? 'bg-orange-500/5 border-orange-500' : 'bg-card border-border hover:border-orange-500/50'
                   }`}

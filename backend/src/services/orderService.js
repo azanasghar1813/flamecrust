@@ -387,7 +387,7 @@ class OrderService {
           description: `Updated quantity of ${match.product_name_snapshot} to ${newQty}`,
           metadata: { item_id: match.id, old_qty: oldQty, new_qty: newQty, unit_price: unit, line_delta: unit * addQty }
         });
-        activityLogService.logActivity(actorUserId, 'QUANTITY_CHANGED', 'ORDER', orderId, {
+        const qtyPayload = {
           order_number: order.order_number,
           item_name: match.product_name_snapshot,
           product: match.product_name_snapshot,
@@ -397,7 +397,17 @@ class OrderService {
           line_delta: unit * addQty,
           bill_before: billBefore,
           bill_after: Number(updatedOrder.grand_total || 0)
+        };
+        auditService.record({
+          orderId,
+          userId: actorUserId,
+          action: 'QUANTITY_CHANGED',
+          entityType: 'ORDER_ITEM',
+          entityId: match.id,
+          oldValue: { item_name: match.product_name_snapshot, old_quantity: oldQty, bill_before: billBefore },
+          newValue: qtyPayload
         });
+        activityLogService.logActivity(actorUserId, 'QUANTITY_CHANGED', 'ORDER', orderId, qtyPayload);
         syncService.queueSyncEvent('ORDER', orderId, 'ORDER_UPDATED', {
           action: 'ITEM_QTY_MERGED',
           order_number: order.order_number
@@ -430,7 +440,7 @@ class OrderService {
           description: `Added ${snapshot.item.quantity}x ${snapshot.item.product_name_snapshot} to order ${order.order_number}`,
           metadata: { item_id: snapshot.item.id, product_id: snapshot.item.product_id, unit_price: addUnitPrice, line_total: addLineTotal, quantity: addQty }
         });
-        activityLogService.logActivity(actorUserId, 'ITEM_ADDED', 'ORDER', orderId, {
+        const addedPayload = {
           order_number: order.order_number,
           item_name: snapshot.item.product_name_snapshot,
           product: snapshot.item.product_name_snapshot,
@@ -439,7 +449,17 @@ class OrderService {
           line_total: addLineTotal,
           bill_before: billBefore,
           bill_after: Number(updatedOrder.grand_total || 0)
+        };
+        auditService.record({
+          orderId,
+          userId: actorUserId,
+          action: 'ITEM_ADDED',
+          entityType: 'ORDER_ITEM',
+          entityId: snapshot.item.id,
+          oldValue: { bill_before: billBefore },
+          newValue: addedPayload
         });
+        activityLogService.logActivity(actorUserId, 'ITEM_ADDED', 'ORDER', orderId, addedPayload);
         syncService.queueSyncEvent('ORDER', orderId, 'ORDER_UPDATED', {
           action: 'ITEM_ADDED',
           order_number: order.order_number
@@ -490,7 +510,7 @@ class OrderService {
         metadata: { item_id: itemId, old_qty: oldQty, new_qty: newQuantity, unit_price: unitPrice, line_delta: lineDelta }
       });
 
-      activityLogService.logActivity(actorUserId, 'QUANTITY_CHANGED', 'ORDER', orderId, {
+      const qtyChangePayload = {
         order_number: order.order_number,
         item_name: item.product_name_snapshot,
         product: item.product_name_snapshot,
@@ -500,7 +520,17 @@ class OrderService {
         line_delta: lineDelta,
         bill_before: billBefore,
         bill_after: Number(updatedOrder.grand_total || 0)
+      };
+      auditService.record({
+        orderId,
+        userId: actorUserId,
+        action: 'QUANTITY_CHANGED',
+        entityType: 'ORDER_ITEM',
+        entityId: itemId,
+        oldValue: { item_name: item.product_name_snapshot, old_quantity: oldQty, bill_before: billBefore },
+        newValue: qtyChangePayload
       });
+      activityLogService.logActivity(actorUserId, 'QUANTITY_CHANGED', 'ORDER', orderId, qtyChangePayload);
     });
     return this._commitItemEdit(orderId);
   }
@@ -533,18 +563,16 @@ class OrderService {
         metadata: { item_id: itemId, reason, quantity: removeQty, unit_price: removeUnitPrice, line_total: removeLineTotal }
       });
 
-      if (isSent && reason) {
-        auditService.record({
-          orderId,
-          userId: actorUserId,
-          action: 'ITEM_VOID',
-          entityType: 'ORDER_ITEM',
-          entityId: itemId,
-          oldValue: { product_name: itemName, quantity: removeQty, unit_price: removeUnitPrice, line_total: removeLineTotal },
-          newValue: { status: 'REMOVED', bill_before: billBefore, bill_after: Number(updatedOrder.grand_total || 0) },
-          reason
-        });
-      }
+      auditService.record({
+        orderId,
+        userId: actorUserId,
+        action: (isSent && reason) ? 'ITEM_VOID' : 'ITEM_REMOVED',
+        entityType: 'ORDER_ITEM',
+        entityId: itemId,
+        oldValue: { product_name: itemName, item_name: itemName, quantity: removeQty, unit_price: removeUnitPrice, line_total: removeLineTotal },
+        newValue: { status: 'REMOVED', item_name: itemName, quantity: removeQty, unit_price: removeUnitPrice, line_total: removeLineTotal, bill_before: billBefore, bill_after: Number(updatedOrder.grand_total || 0) },
+        reason: reason || null
+      });
 
       activityLogService.logActivity(actorUserId, 'ITEM_REMOVED', 'ORDER', orderId, {
         order_number: order.order_number,

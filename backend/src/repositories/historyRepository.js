@@ -332,8 +332,24 @@ class HistoryRepository {
       SELECT al.id, COALESCE(u.username, al.user_id) as user_id, al.action, NULL as old_value, al.details as new_value, NULL as reason, al.created_at
       FROM activity_logs al LEFT JOIN users u ON u.id = al.user_id WHERE al.entity_type = 'ORDER' AND al.entity_id = ?
     `).all(orderId);
-    
-    order.audit_trail = [...audits, ...activities].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+
+    // Fallback for historical edits that were only logged in order_timeline
+    const editTimelineEvents = (order.timeline || []).filter((t) =>
+      ['ITEM_ADDED', 'ITEM_QUANTITY_CHANGED', 'ITEM_REMOVED', 'Order Edited'].includes(t.event_type)
+    );
+    const timelineAudits = audits.length === 0
+      ? editTimelineEvents.map((t) => ({
+          id: `tl-${t.id}`,
+          user_id: t.user_id || 'Staff',
+          action: t.event_type,
+          old_value: null,
+          new_value: t.metadata ? JSON.stringify({ ...t.metadata, description: t.description }) : (t.description || t.event_type),
+          reason: null,
+          created_at: t.created_at
+        }))
+      : [];
+
+    order.audit_trail = [...audits, ...activities, ...timelineAudits].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
 
     // Tags
     order.tags = dbEngine.prepare(`
