@@ -27,6 +27,7 @@ const UsersPermissions = lazy(() => import('./pages/UsersPermissions.tsx'))
 const TablesManagement = lazy(() => import('./pages/TablesManagement.tsx'))
 const Expenses = lazy(() => import('./pages/Expenses.tsx'))
 const Backup = lazy(() => import('./pages/Backup.tsx'))
+const PwaSync = lazy(() => import('./pages/PwaSync.tsx'))
 
 // Initialize theme on app load
 useUIStore.getState()
@@ -74,6 +75,7 @@ const router = createBrowserRouter([
           { path: "/tables", element: <SuspenseWrapper><TablesManagement /></SuspenseWrapper> },
           { path: "/permissions", element: <SuspenseWrapper><UsersPermissions /></SuspenseWrapper> },
           { path: "/backup", element: <SuspenseWrapper><Backup /></SuspenseWrapper> },
+          { path: "/pwa-sync", element: <SuspenseWrapper><PwaSync /></SuspenseWrapper> },
           { path: "/kds", element: <SuspenseWrapper><KDS /></SuspenseWrapper> },
         ],
       }

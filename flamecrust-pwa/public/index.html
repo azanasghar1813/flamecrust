@@ -298,6 +298,8 @@
       padding: 6px 10px;
       border-radius: 10px;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .date-btn:active {
@@ -323,9 +325,33 @@
       gap: 12px;
     }
 
-    @media (max-width: 400px) {
+    @media (max-width: 420px) {
+      .date-bar {
+        padding: 6px 8px;
+        gap: 6px;
+      }
+      .date-btn {
+        font-size: 11px;
+        padding: 6px 8px;
+      }
+      .date-input {
+        font-size: 11px;
+        padding: 5px 6px;
+        min-width: 0;
+      }
       .hero-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1.35fr 1fr;
+        gap: 8px;
+      }
+      .hero-sales-card, .hero-orders-card {
+        padding: 14px 12px;
+        border-radius: 18px;
+      }
+      .hero-amount {
+        font-size: 24px;
+      }
+      .orders-count {
+        font-size: 26px;
       }
     }
 
@@ -440,9 +466,21 @@
       gap: 10px;
     }
 
-    @media (max-width: 380px) {
+    @media (max-width: 420px) {
       .mini-grid-3 {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .mini-card {
+        padding: 11px 9px;
+        border-radius: 16px;
+        min-width: 0;
+      }
+      .mini-val {
+        font-size: 14px;
+      }
+      .mini-sub {
+        font-size: 10px;
       }
     }
 

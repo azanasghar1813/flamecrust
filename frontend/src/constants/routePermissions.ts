@@ -13,6 +13,7 @@ export const ROUTE_PERMISSIONS: Record<string, string> = {
   '/expenses': 'VIEW_DASHBOARD',
   '/settings': 'VIEW_SETTINGS',
   '/backup': 'VIEW_BACKUP',
+  '/pwa-sync': 'VIEW_BACKUP',
   '/permissions': 'VIEW_USERS',
   '/notifications': 'VIEW_DASHBOARD',
   '/receipt': 'VIEW_ORDERS',

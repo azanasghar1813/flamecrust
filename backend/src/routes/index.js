@@ -20,6 +20,7 @@ import reportRoutes from './reportRoutes.js';
 import shiftRoutes from './shiftRoutes.js';
 import tableRoutes from './tableRoutes.js';
 import backupRoutes from './backupRoutes.js';
+import cloudSyncRoutes from './cloudSyncRoutes.js';
 
 const router = Router();
 
@@ -45,5 +46,6 @@ router.use('/expenses', expenseRoutes);
 router.use('/reports', reportRoutes);
 router.use('/shifts', shiftRoutes);
 router.use('/backup', backupRoutes);
+router.use('/cloud-sync', cloudSyncRoutes);
 
 export default router;

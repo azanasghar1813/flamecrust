@@ -1,7 +1,10 @@
 import os from 'os';
+import crypto from 'crypto';
 import { dbEngine } from '../database/sqlite.js';
 import { dateUtils } from '../utils/dateUtils.js';
 import { SALE_PREDICATE, OPEN_BILL_PREDICATE, REFUND_PREDICATE } from '../utils/saleScope.js';
+
+const DEFAULT_CLOUD_SYNC_URL = 'https://flamecrust.corevex.tech/api/sync';
 
 class CloudSalesSyncService {
   constructor() {
@@ -9,10 +12,78 @@ class CloudSalesSyncService {
     this._interval = null;
     this._inFlight = false;
     this._backfilledDates = new Set();
+    this._skippedDates = new Set();
+    this._todayDirty = true;
+    this._lastSuccessAt = null;
+    this._lastSuccessDate = null;
+    this._lastAttemptAt = null;
+    this._lastAttemptStatus = 'IDLE';
+    this._lastError = null;
+    this._logTableReady = false;
+  }
+
+  _ensureLogTable() {
+    if (this._logTableReady || !dbEngine.db) return;
+    try {
+      dbEngine.run(`
+        CREATE TABLE IF NOT EXISTS pwa_sync_logs (
+          id TEXT PRIMARY KEY,
+          business_date TEXT NOT NULL,
+          status TEXT NOT NULL,
+          http_status INTEGER,
+          error_message TEXT,
+          total_sales REAL DEFAULT 0,
+          total_orders INTEGER DEFAULT 0,
+          duration_ms INTEGER DEFAULT 0,
+          created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+      `);
+      this._logTableReady = true;
+    } catch {
+      // ignore if DB not ready
+    }
+  }
+
+  _recordLog({ businessDate, status, httpStatus = null, errorMessage = null, totalSales = 0, totalOrders = 0, durationMs = 0 }) {
+    this._ensureLogTable();
+    const nowIso = new Date().toISOString();
+    this._lastAttemptAt = nowIso;
+    this._lastAttemptStatus = status;
+    if (status === 'SUCCESS') {
+      this._lastSuccessAt = nowIso;
+      this._lastSuccessDate = businessDate;
+      this._lastError = null;
+    } else {
+      this._lastError = errorMessage || 'Sync failed';
+    }
+    if (!this._logTableReady) return;
+    try {
+      dbEngine.run(
+        `INSERT INTO pwa_sync_logs (id, business_date, status, http_status, error_message, total_sales, total_orders, duration_ms, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        crypto.randomUUID(),
+        businessDate,
+        status,
+        httpStatus,
+        errorMessage,
+        Number(totalSales || 0),
+        Number(totalOrders || 0),
+        Math.round(durationMs),
+        nowIso
+      );
+      dbEngine.run(`
+        DELETE FROM pwa_sync_logs
+        WHERE id NOT IN (
+          SELECT id FROM pwa_sync_logs ORDER BY created_at DESC LIMIT 60
+        )
+      `);
+    } catch {
+      // non-fatal
+    }
   }
 
   _getTargetConfig() {
-    const url = String(process.env.CLOUD_SALES_SYNC_URL || '').trim();
+    const url = String(process.env.CLOUD_SALES_SYNC_URL || DEFAULT_CLOUD_SYNC_URL).trim();
     const secret = String(process.env.CLOUD_SYNC_SECRET || 'Azan@181314Sync2026').trim();
     const deviceId = String(process.env.CLOUD_DEVICE_ID || os.hostname() || 'primary').trim();
     const deviceName = String(process.env.CLOUD_DEVICE_NAME || `${os.hostname()} POS` || 'Main Counter').trim();
@@ -156,11 +227,21 @@ class CloudSalesSyncService {
 
   async syncNow(businessDate = dateUtils.getBusinessDate()) {
     const { url, secret } = this._getTargetConfig();
-    if (!url || !dbEngine.db || this._inFlight) return false;
+    if (!dbEngine.db || this._inFlight) return false;
+    if (!url) {
+      this._recordLog({
+        businessDate,
+        status: 'FAILED',
+        errorMessage: 'CLOUD_SALES_SYNC_URL is not configured'
+      });
+      return false;
+    }
 
     this._inFlight = true;
+    const started = Date.now();
+    let payload = null;
     try {
-      const payload = this.buildDailyPayload(businessDate);
+      payload = this.buildDailyPayload(businessDate);
       const res = await fetch(url, {
         method: 'POST',
         headers: {
@@ -170,8 +251,62 @@ class CloudSalesSyncService {
         body: JSON.stringify(payload),
         signal: AbortSignal.timeout(8000)
       });
-      return res.ok;
-    } catch {
+      const durationMs = Date.now() - started;
+      if (!res.ok) {
+        let detail = '';
+        try {
+          const body = await res.json();
+          detail = body?.error || body?.message || '';
+        } catch {
+          // ignore
+        }
+        const msg = detail ? `HTTP ${res.status}: ${detail}` : `HTTP ${res.status} ${res.statusText || 'Error'}`;
+        this._recordLog({
+          businessDate,
+          status: 'FAILED',
+          httpStatus: res.status,
+          errorMessage: msg,
+          totalSales: payload.total_sales,
+          totalOrders: payload.total_orders,
+          durationMs
+        });
+        return false;
+      }
+
+      if (businessDate === dateUtils.getBusinessDate()) {
+        this._todayDirty = false;
+      }
+      this._skippedDates.delete(businessDate);
+      this._recordLog({
+        businessDate,
+        status: 'SUCCESS',
+        httpStatus: res.status,
+        totalSales: payload.total_sales,
+        totalOrders: payload.total_orders,
+        durationMs
+      });
+      return true;
+    } catch (err) {
+      const durationMs = Date.now() - started;
+      const code = err?.cause?.code || err?.name || '';
+      let msg = err?.message || 'Network error';
+      if (err?.name === 'TimeoutError' || err?.name === 'AbortError') {
+        msg = 'Request timed out (8s) — check internet connection';
+      } else if (code === 'ENOTFOUND' || code === 'EAI_AGAIN') {
+        msg = 'No internet / DNS lookup failed';
+      } else if (code === 'ECONNREFUSED' || code === 'ECONNRESET') {
+        msg = `Connection error (${code})`;
+      } else if (code) {
+        msg = `${msg} (${code})`;
+      }
+      this._recordLog({
+        businessDate,
+        status: 'FAILED',
+        errorMessage: msg,
+        totalSales: payload?.total_sales || 0,
+        totalOrders: payload?.total_orders || 0,
+        durationMs
+      });
       return false;
     } finally {
       this._inFlight = false;
@@ -203,13 +338,14 @@ class CloudSalesSyncService {
 
     return rows
       .map((r) => String(r.business_date))
-      .filter((d) => !this._backfilledDates.has(d));
+      .filter((d) => !this._backfilledDates.has(d) && !this._skippedDates.has(d));
   }
 
   async syncBackfill(lookbackDays = 30) {
     const { url } = this._getTargetConfig();
-    if (!url || !dbEngine.db) return;
+    if (!url || !dbEngine.db) return [];
 
+    const synced = [];
     const pendingDates = this.getBackfillDates(lookbackDays);
     for (const pastDate of pendingDates) {
       const ok = await this.syncNow(pastDate);
@@ -218,17 +354,113 @@ class CloudSalesSyncService {
         break;
       }
       this._backfilledDates.add(pastDate);
+      synced.push(pastDate);
     }
+    return synced;
   }
 
   async _runFullSyncCycle() {
     const todayOk = await this.syncNow();
-    if (todayOk) {
-      await this.syncBackfill(30);
+    const backfilled = todayOk ? await this.syncBackfill(30) : [];
+    return { todayOk, backfilled };
+  }
+
+  getStatus() {
+    this._ensureLogTable();
+    const { url, deviceId, deviceName } = this._getTargetConfig();
+    const today = dateUtils.getBusinessDate();
+
+    let lastSuccessAt = this._lastSuccessAt;
+    let lastSuccessDate = this._lastSuccessDate;
+    let lastAttemptAt = this._lastAttemptAt;
+    let lastAttemptStatus = this._lastAttemptStatus;
+    let lastError = this._lastError;
+    let recentLogs = [];
+
+    if (this._logTableReady) {
+      recentLogs = dbEngine.all(`
+        SELECT id, business_date, status, http_status, error_message, total_sales, total_orders, duration_ms, created_at
+        FROM pwa_sync_logs
+        ORDER BY created_at DESC
+        LIMIT 30
+      `);
+      if (!lastSuccessAt) {
+        const lastOk = dbEngine.get(`SELECT business_date, created_at FROM pwa_sync_logs WHERE status = 'SUCCESS' ORDER BY created_at DESC LIMIT 1`);
+        if (lastOk) {
+          lastSuccessAt = lastOk.created_at;
+          lastSuccessDate = lastOk.business_date;
+        }
+      }
+      if (!lastAttemptAt && recentLogs.length > 0) {
+        lastAttemptAt = recentLogs[0].created_at;
+        lastAttemptStatus = recentLogs[0].status;
+        lastError = recentLogs[0].status === 'FAILED' ? recentLogs[0].error_message : null;
+      }
     }
+
+    const pendingQueue = [];
+    if (this._todayDirty) {
+      const todaySummary = this.buildDailyPayload(today);
+      pendingQueue.push({
+        business_date: today,
+        type: 'TODAY',
+        total_sales: todaySummary.total_sales,
+        total_orders: todaySummary.total_orders,
+        daily_expenses: todaySummary.daily_expenses
+      });
+    }
+    for (const d of this.getBackfillDates(30)) {
+      const summary = this.buildDailyPayload(d);
+      pendingQueue.push({
+        business_date: d,
+        type: 'BACKFILL',
+        total_sales: summary.total_sales,
+        total_orders: summary.total_orders,
+        daily_expenses: summary.daily_expenses
+      });
+    }
+
+    return {
+      configured: Boolean(url),
+      targetUrl: url,
+      deviceId,
+      deviceName,
+      inFlight: this._inFlight,
+      todayDate: today,
+      lastSuccessAt,
+      lastSuccessDate,
+      lastAttemptAt,
+      lastAttemptStatus,
+      lastError,
+      pendingCount: pendingQueue.length,
+      pendingQueue,
+      backfilledCount: this._backfilledDates.size,
+      recentLogs
+    };
+  }
+
+  clearQueue() {
+    this._ensureLogTable();
+    for (const d of this.getBackfillDates(30)) {
+      this._skippedDates.add(d);
+    }
+    this._todayDirty = false;
+    this._lastError = null;
+    if (this._logTableReady) {
+      dbEngine.run(`DELETE FROM pwa_sync_logs`);
+    }
+    return this.getStatus();
+  }
+
+  requeuePast30Days() {
+    this._backfilledDates.clear();
+    this._skippedDates.clear();
+    this._todayDirty = true;
+    return this.getStatus();
   }
 
   scheduleSync(delayMs = 1500) {
+    this._todayDirty = true;
     const { url } = this._getTargetConfig();
     if (!url) return;
     if (this._debounceTimer) clearTimeout(this._debounceTimer);

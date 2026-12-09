@@ -19,7 +19,8 @@ import {
   Shield,
   Menu,
   Grid2X2,
-  Receipt
+  Receipt,
+  Cloud
 } from "lucide-react"
 
 const menuItems = [
@@ -36,6 +37,7 @@ const menuItems = [
   { path: "/expenses", name: "Expenses", icon: Receipt, permission: null },
   { path: "/settings", name: "Settings", icon: Building2, permission: null },
   { path: "/backup", name: "Backup", icon: Database, permission: "VIEW_BACKUP" },
+  { path: "/pwa-sync", name: "PWA-Sync", icon: Cloud, permission: "VIEW_BACKUP" },
   { path: "/permissions", name: "Users", icon: Shield, permission: "VIEW_USERS" },
 ]
 
