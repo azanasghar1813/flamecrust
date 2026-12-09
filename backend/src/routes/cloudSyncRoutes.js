@@ -30,7 +30,7 @@ router.post('/sync-now', async (req, res) => {
 
 router.post('/sync-all', async (req, res) => {
   try {
-    const result = await cloudSalesSyncService._runFullSyncCycle();
+    const result = await cloudSalesSyncService._runFullSyncCycle({ force: true });
     res.json({
       success: result.todayOk,
       backfilled: result.backfilled,

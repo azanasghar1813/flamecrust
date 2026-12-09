@@ -255,7 +255,7 @@ export default function PwaSync() {
             <Server className="h-4 w-4 text-purple-500" />
           </div>
           <div className="mt-3 text-lg font-bold text-foreground">
-            {status?.configured ? "Active (Every 2 min)" : "Not Configured"}
+            {status?.configured ? "Active (Every 5 min)" : "Not Configured"}
           </div>
           <div className="mt-1 text-xs text-muted-foreground">
             + Instant 1.5s sync on order/expense change

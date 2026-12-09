@@ -15,6 +15,7 @@ class CloudSalesSyncService {
     this._backfilledDates = new Set();
     this._skippedDates = new Set();
     this._todayDirty = true;
+    this._lastTodaySyncDate = null;
     this._lastSuccessAt = null;
     this._lastSuccessDate = null;
     this._lastAttemptAt = null;
@@ -286,6 +287,7 @@ class CloudSalesSyncService {
 
       if (businessDate === dateUtils.getBusinessDate()) {
         this._todayDirty = false;
+        this._lastTodaySyncDate = businessDate;
       }
       this._skippedDates.delete(businessDate);
       this._recordLog({
@@ -370,8 +372,10 @@ class CloudSalesSyncService {
     return synced;
   }
 
-  async _runFullSyncCycle() {
-    const todayOk = await this.syncNow();
+  async _runFullSyncCycle({ force = false } = {}) {
+    const today = dateUtils.getBusinessDate();
+    const shouldSyncToday = force || this._todayDirty || this._lastTodaySyncDate !== today;
+    const todayOk = shouldSyncToday ? await this.syncNow() : true;
     const backfilled = todayOk ? await this.syncBackfill(30) : [];
     const ordersSynced = todayOk ? await this.syncPendingOrders({ batchSize: 25, maxBatches: 20 }) : 0;
     return { todayOk, backfilled, ordersSynced };
@@ -699,11 +703,11 @@ class CloudSalesSyncService {
     }, delayMs);
   }
 
-  startPeriodicSync(intervalMs = 120000) {
+  startPeriodicSync(intervalMs = 300000) {
     const { url } = this._getTargetConfig();
     if (!url) return;
     if (this._interval) clearInterval(this._interval);
-    setTimeout(() => { void this._runFullSyncCycle(); }, 4000);
+    setTimeout(() => { void this._runFullSyncCycle({ force: true }); }, 4000);
     this._interval = setInterval(() => {
       void this._runFullSyncCycle();
     }, intervalMs);
