@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fc-sales-cache-v5';
+const CACHE_NAME = 'fc-sales-cache-v6';
 const STATIC_ASSETS = [
   '/',
   '/index.html',

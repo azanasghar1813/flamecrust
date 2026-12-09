@@ -668,6 +668,33 @@
       box-shadow: var(--shadow);
     }
 
+    #expenseDetailsList,
+    #historyList {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: #c6d6cc transparent;
+    }
+
+    #expenseDetailsList {
+      max-height: 290px;
+    }
+
+    #historyList {
+      max-height: 380px;
+    }
+
+    #expenseDetailsList::-webkit-scrollbar,
+    #historyList::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    #expenseDetailsList::-webkit-scrollbar-thumb,
+    #historyList::-webkit-scrollbar-thumb {
+      background: #c6d6cc;
+      border-radius: 999px;
+    }
+
     /* Order Types */
     .otype-row {
       padding: 12px 0;
