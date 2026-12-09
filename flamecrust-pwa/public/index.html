@@ -690,9 +690,187 @@
     }
 
     #expenseDetailsList::-webkit-scrollbar-thumb,
-    #historyList::-webkit-scrollbar-thumb {
+    #historyList::-webkit-scrollbar-thumb,
+    #cloudOrdersList::-webkit-scrollbar-thumb {
       background: #c6d6cc;
       border-radius: 999px;
+    }
+
+    /* Cloud Orders History Section */
+    .orders-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px 0 8px;
+      border-bottom: 1px solid #edf2ee;
+    }
+
+    .orders-search {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: #f6faf7;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      outline: none;
+    }
+
+    .orders-search:focus {
+      border-color: var(--emerald);
+      background: #fff;
+    }
+
+    .orders-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .orders-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      border: 1px solid var(--border);
+      background: #f6faf7;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .filter-chip.active {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #fff;
+    }
+
+    #cloudOrdersList {
+      max-height: 360px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: #c6d6cc transparent;
+    }
+
+    .order-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 4px;
+      border-bottom: 1px solid #edf2ee;
+      cursor: pointer;
+    }
+
+    .order-item-row:last-child {
+      border-bottom: none;
+    }
+
+    .order-item-row:active {
+      background: #f6faf7;
+    }
+
+    .order-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 3px;
+    }
+
+    .mini-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #eef4f0;
+      color: var(--text-muted);
+    }
+
+    .mini-pill.completed { background: #e6f6ee; color: #0b6e4f; }
+    .mini-pill.active { background: #fef3c7; color: #b45309; }
+    .mini-pill.cancelled { background: #fee2e2; color: #b91c1c; }
+    .mini-pill.edited { background: #e0e7ff; color: #3730a3; }
+
+    /* Order Detail Modal */
+    .order-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 31, 24, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 999;
+      padding: 12px;
+    }
+
+    .order-modal-backdrop.open {
+      display: flex;
+    }
+
+    .order-modal-sheet {
+      background: #fff;
+      width: 100%;
+      max-width: 540px;
+      max-height: 85vh;
+      overflow-y: auto;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .order-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #edf2ee;
+      margin-bottom: 12px;
+    }
+
+    .modal-close-btn {
+      border: 1px solid var(--border);
+      background: #f6faf7;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .modal-section-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin: 14px 0 6px;
+    }
+
+    .modal-kv {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 4px 0;
+    }
+
+    .modal-edit-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 6px;
+      font-size: 12px;
     }
 
     /* Order Types */
@@ -1198,6 +1376,36 @@
       <div class="list-card" id="devicesList"></div>
     </div>
 
+    <!-- Order History (Cloud) -->
+    <div class="section-header" style="margin-bottom: 10px;">
+      <h2>Order History</h2>
+      <span id="cloudOrdersBadge">0 orders</span>
+    </div>
+    <div class="list-card" style="margin-bottom: 18px;">
+      <div class="orders-toolbar">
+        <input
+          type="text"
+          id="orderSearchInput"
+          class="orders-search"
+          placeholder="Search order #, customer name, or phone..."
+          oninput="renderCloudOrders()"
+        />
+        <div class="orders-chips" id="orderFilterChips">
+          <button class="filter-chip active" onclick="setOrderFilter('ALL', this)">All</button>
+          <button class="filter-chip" onclick="setOrderFilter('DINE_IN', this)">Dine In</button>
+          <button class="filter-chip" onclick="setOrderFilter('DELIVERY', this)">Delivery</button>
+          <button class="filter-chip" onclick="setOrderFilter('TAKEAWAY', this)">Takeaway</button>
+          <button class="filter-chip" onclick="setOrderFilter('EDITED', this)">Edited</button>
+          <button class="filter-chip" onclick="setOrderFilter('CANCELLED', this)">Cancelled</button>
+        </div>
+      </div>
+      <div id="cloudOrdersList">
+        <div style="text-align: center; color: var(--text-muted); font-size: 13px; padding: 18px;">
+          Loading cloud order history...
+        </div>
+      </div>
+    </div>
+
     <!-- Recent Days -->
     <div class="section-header">
       <h2>Recent Days</h2>
@@ -1225,6 +1433,20 @@
       </a>
     </div>
   </section>
+
+  <!-- Order Detail Modal -->
+  <div id="orderDetailModal" class="order-modal-backdrop" onclick="if(event.target===this) closeOrderModal()">
+    <div class="order-modal-sheet">
+      <div class="order-modal-head">
+        <div>
+          <div style="font-weight:800; font-size:16px;" id="modalOrderNumber">Order</div>
+          <div style="font-size:12px; color:var(--text-muted);" id="modalOrderMeta"></div>
+        </div>
+        <button class="modal-close-btn" onclick="closeOrderModal()">✕</button>
+      </div>
+      <div id="modalOrderBody"></div>
+    </div>
+  </div>
 
   <script>
     const CORRECT_PIN = '1813';
@@ -1515,6 +1737,7 @@
 
           const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
           document.getElementById('lastUpdated').innerText = `Updated: ${nowTime}`;
+          void fetchCloudOrders(dateStr);
         }
       } catch (err) {
         console.error('Fetch sales error:', err);
@@ -1611,10 +1834,174 @@
       }
     }
 
+    let cloudOrdersCache = [];
+    let currentOrderFilter = 'ALL';
+
+    function setOrderFilter(filter, btnEl) {
+      currentOrderFilter = filter;
+      document.querySelectorAll('#orderFilterChips .filter-chip').forEach((el) => el.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderCloudOrders();
+    }
+
+    async function fetchCloudOrders(dateStr) {
+      try {
+        const res = await fetch(`/api/orders?date=${encodeURIComponent(dateStr)}`, {
+          headers: { 'x-pin': CORRECT_PIN }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        cloudOrdersCache = Array.isArray(data?.orders) ? data.orders : [];
+        renderCloudOrders();
+      } catch (err) {
+        console.error('Fetch cloud orders error:', err);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderCloudOrders() {
+      const listEl = document.getElementById('cloudOrdersList');
+      const badgeEl = document.getElementById('cloudOrdersBadge');
+      const q = String(document.getElementById('orderSearchInput')?.value || '').trim().toLowerCase();
+
+      const filtered = cloudOrdersCache.filter((o) => {
+        const type = String(o.order_type || '').toUpperCase();
+        const state = String(o.lifecycle_state || '').toUpperCase();
+        if (currentOrderFilter === 'DINE_IN' && type !== 'DINE_IN') return false;
+        if (currentOrderFilter === 'DELIVERY' && type !== 'DELIVERY') return false;
+        if (currentOrderFilter === 'TAKEAWAY' && type !== 'TAKEAWAY') return false;
+        if (currentOrderFilter === 'EDITED' && !o.is_edited) return false;
+        if (currentOrderFilter === 'CANCELLED' && !['CANCELLED', 'VOID', 'VOIDED', 'REFUNDED'].includes(state)) return false;
+        if (q) {
+          const hay = `${o.order_number || ''} ${o.customer_name || ''} ${o.customer_phone || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      badgeEl.innerText = `${filtered.length} orders`;
+      if (!filtered.length) {
+        listEl.innerHTML = `<div style="text-align: center; color: var(--text-muted); font-size: 13px; padding: 18px;">No synced orders found for this filter.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = '';
+      filtered.forEach((o) => {
+        const state = String(o.lifecycle_state || 'ACTIVE').toUpperCase();
+        const stateCls = state === 'COMPLETED'
+          ? 'completed'
+          : ['CANCELLED', 'VOID', 'VOIDED', 'REFUNDED'].includes(state)
+            ? 'cancelled'
+            : 'active';
+        const timeStr = o.created_at ? new Date(o.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+        const custLine = o.customer_name || o.customer_phone
+          ? `${escapeHtml(o.customer_name || 'Guest')}${o.customer_phone ? ' · ' + escapeHtml(o.customer_phone) : ''}`
+          : (o.table_name ? `Table: ${escapeHtml(o.table_name)}` : 'Walk-in Guest');
+
+        const row = document.createElement('div');
+        row.className = 'order-item-row';
+        row.onclick = () => openOrderModal(o);
+        row.innerHTML = `
+          <div style="min-width:0;">
+            <div style="font-weight:700; font-size:13px; color:var(--text);">${escapeHtml(o.order_number || o.order_id)}</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">${custLine} · ${timeStr}</div>
+            <div class="order-badges">
+              <span class="mini-pill">${escapeHtml(String(o.order_type || '').replace('_', ' '))}</span>
+              <span class="mini-pill ${stateCls}">${escapeHtml(state)}</span>
+              ${o.is_edited ? '<span class="mini-pill edited">EDITED</span>' : ''}
+            </div>
+          </div>
+          <div style="text-align:right; flex-shrink:0;">
+            <div style="font-family:Outfit,sans-serif; font-weight:800; font-size:14px;">PKR ${formatPkr(o.grand_total)}</div>
+            <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(o.payment_method || o.payment_state || '')}</div>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    function openOrderModal(o) {
+      document.getElementById('modalOrderNumber').innerText = o.order_number || o.order_id;
+      const dt = o.created_at ? new Date(o.created_at).toLocaleString() : o.business_date;
+      document.getElementById('modalOrderMeta').innerText = `${String(o.order_type || '').replace('_', ' ')} · ${o.lifecycle_state || ''} · ${dt}`;
+
+      const items = Array.isArray(o.items) ? o.items : [];
+      const edits = Array.isArray(o.edit_history) ? o.edit_history : [];
+
+      let html = '';
+      if (o.customer_name || o.customer_phone || o.delivery_address) {
+        html += `<div class="modal-section-title">Customer</div>`;
+        if (o.customer_name) html += `<div class="modal-kv"><span>Name</span><strong>${escapeHtml(o.customer_name)}</strong></div>`;
+        if (o.customer_phone) html += `<div class="modal-kv"><span>Phone</span><strong>${escapeHtml(o.customer_phone)}</strong></div>`;
+        if (o.delivery_address) html += `<div class="modal-kv"><span>Address</span><strong>${escapeHtml(o.delivery_address)}</strong></div>`;
+      }
+
+      if (o.table_name || o.waiter_name || o.rider_name || o.cashier_name) {
+        html += `<div class="modal-section-title">Staff & Table</div>`;
+        if (o.table_name) html += `<div class="modal-kv"><span>Table</span><strong>${escapeHtml(o.table_name)}</strong></div>`;
+        if (o.waiter_name) html += `<div class="modal-kv"><span>Waiter</span><strong>${escapeHtml(o.waiter_name)}</strong></div>`;
+        if (o.rider_name) html += `<div class="modal-kv"><span>Rider</span><strong>${escapeHtml(o.rider_name)}</strong></div>`;
+        if (o.cashier_name) html += `<div class="modal-kv"><span>Cashier</span><strong>${escapeHtml(o.cashier_name)}</strong></div>`;
+      }
+
+      html += `<div class="modal-section-title">Items (${items.length})</div>`;
+      if (!items.length) {
+        html += `<div style="font-size:12px; color:var(--text-muted);">No item details available</div>`;
+      } else {
+        items.forEach((it) => {
+          const variantTxt = it.variant ? ` (${escapeHtml(it.variant)})` : '';
+          html += `
+            <div class="modal-kv" style="border-bottom:1px dashed #edf2ee; padding:6px 0;">
+              <span>${Number(it.qty || 1)}× ${escapeHtml(it.name)}${variantTxt}</span>
+              <strong>PKR ${formatPkr(it.total)}</strong>
+            </div>
+          `;
+        });
+      }
+
+      html += `<div class="modal-section-title">Bill Summary</div>`;
+      html += `<div class="modal-kv"><span>Subtotal</span><span>PKR ${formatPkr(o.subtotal)}</span></div>`;
+      if (Number(o.discount_total) > 0) html += `<div class="modal-kv"><span>Discount</span><span>- PKR ${formatPkr(o.discount_total)}</span></div>`;
+      if (Number(o.service_charge) > 0) html += `<div class="modal-kv"><span>Service Charge</span><span>PKR ${formatPkr(o.service_charge)}</span></div>`;
+      if (Number(o.delivery_fee) > 0) html += `<div class="modal-kv"><span>Delivery Fee</span><span>PKR ${formatPkr(o.delivery_fee)}</span></div>`;
+      html += `<div class="modal-kv" style="font-weight:800; font-size:15px; border-top:1px solid #edf2ee; padding-top:8px; margin-top:4px;"><span>Grand Total</span><span>PKR ${formatPkr(o.grand_total)}</span></div>`;
+
+      if (edits.length > 0) {
+        html += `<div class="modal-section-title">Edit & Audit History (${edits.length})</div>`;
+        edits.forEach((ed) => {
+          const edTime = ed.at ? new Date(ed.at).toLocaleString() : '';
+          html += `
+            <div class="modal-edit-box">
+              <div style="display:flex; justify-content:space-between; font-weight:700;">
+                <span>${escapeHtml(ed.action || 'UPDATED')}</span>
+                <span style="color:var(--text-muted); font-weight:500;">${escapeHtml(ed.user || 'Staff')}</span>
+              </div>
+              ${ed.reason ? `<div style="margin-top:3px; color:var(--text-muted);">${escapeHtml(ed.reason)}</div>` : ''}
+              <div style="margin-top:3px; font-size:11px; color:var(--text-muted);">${escapeHtml(edTime)}</div>
+            </div>
+          `;
+        });
+      }
+
+      document.getElementById('modalOrderBody').innerHTML = html;
+      document.getElementById('orderDetailModal').classList.add('open');
+    }
+
+    function closeOrderModal() {
+      document.getElementById('orderDetailModal').classList.remove('open');
+    }
+
     function refreshData() {
       const btn = document.getElementById('refreshBtn');
       btn.classList.add('spin');
-      Promise.all([fetchDateData(selectedDate), fetchHistory()]).finally(() => {
+      Promise.all([fetchDateData(selectedDate), fetchHistory(), fetchCloudOrders(selectedDate)]).finally(() => {
         setTimeout(() => btn.classList.remove('spin'), 600);
       });
     }

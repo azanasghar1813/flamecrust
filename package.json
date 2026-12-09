@@ -1,7 +1,7 @@
 {
   "name": "restaurant-pos",
   "productName": "Flame Crust POS",
-  "version": "5.0.7",
+  "version": "5.0.8",
   "author": "Flame Crust",
   "description": "Offline Windows Desktop Restaurant POS",
   "main": "main.js",

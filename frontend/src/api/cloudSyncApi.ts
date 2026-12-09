@@ -34,6 +34,8 @@ export interface PwaSyncStatus {
   lastError: string | null;
   pendingCount: number;
   pendingQueue: PwaPendingItem[];
+  pendingOrdersCount?: number;
+  syncedOrdersCount?: number;
   backfilledCount: number;
   recentLogs: PwaSyncLogItem[];
 }

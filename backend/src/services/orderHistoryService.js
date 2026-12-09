@@ -240,6 +240,8 @@ class OrderHistoryService {
       run('DELETE FROM user_sessions');
       run('DELETE FROM cashier_sessions');
       run('DELETE FROM sync_queue');
+      run('DELETE FROM pwa_synced_orders_state');
+      run('DELETE FROM pwa_sync_logs');
       try { run('DELETE FROM order_search_fts'); } catch {}
       try { run('DELETE FROM order_search_index'); } catch {}
     });

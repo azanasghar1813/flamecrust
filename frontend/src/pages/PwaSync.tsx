@@ -239,10 +239,13 @@ export default function PwaSync() {
             <UploadCloud className="h-4 w-4 text-amber-500" />
           </div>
           <div className="mt-3 text-2xl font-bold text-foreground">
-            {status?.pendingCount ?? 0}
+            {status?.pendingCount ?? 0} days
+            <span className="text-sm font-semibold text-muted-foreground ml-2">
+              ({status?.pendingOrdersCount ?? 0} orders)
+            </span>
           </div>
           <div className="mt-1 text-xs text-muted-foreground">
-            Days waiting to sync ({status?.backfilledCount ?? 0} backfilled in session)
+            {status?.syncedOrdersCount ?? 0} orders synced • {status?.backfilledCount ?? 0} days backfilled
           </div>
         </div>
 

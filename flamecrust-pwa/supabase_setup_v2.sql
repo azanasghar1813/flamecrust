@@ -100,3 +100,52 @@ ALTER TABLE daily_sales_v2 ADD COLUMN IF NOT EXISTS pending_sales NUMERIC(14, 2)
 ALTER TABLE daily_sales_v2 ADD COLUMN IF NOT EXISTS pending_orders INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE daily_sales_v2 ADD COLUMN IF NOT EXISTS cancelled_sales NUMERIC(14, 2) NOT NULL DEFAULT 0.00;
 ALTER TABLE daily_sales_v2 ADD COLUMN IF NOT EXISTS cancelled_orders INTEGER NOT NULL DEFAULT 0;
+
+-- ==============================================================
+-- 4. Cloud Order History Table (orders_cloud)
+-- ==============================================================
+CREATE TABLE IF NOT EXISTS orders_cloud (
+  order_id TEXT PRIMARY KEY,
+  order_number TEXT NOT NULL,
+  business_date DATE NOT NULL,
+  device_id TEXT NOT NULL DEFAULT 'primary',
+  device_name TEXT DEFAULT 'Main POS',
+  order_type TEXT NOT NULL DEFAULT 'DINE_IN',
+  lifecycle_state TEXT NOT NULL DEFAULT 'ACTIVE',
+  payment_state TEXT NOT NULL DEFAULT 'UNPAID',
+  payment_method TEXT DEFAULT NULL,
+  customer_name TEXT DEFAULT NULL,
+  customer_phone TEXT DEFAULT NULL,
+  delivery_address TEXT DEFAULT NULL,
+  table_name TEXT DEFAULT NULL,
+  waiter_name TEXT DEFAULT NULL,
+  rider_name TEXT DEFAULT NULL,
+  cashier_name TEXT DEFAULT NULL,
+  subtotal NUMERIC(14, 2) NOT NULL DEFAULT 0.00,
+  discount_total NUMERIC(14, 2) NOT NULL DEFAULT 0.00,
+  service_charge NUMERIC(14, 2) NOT NULL DEFAULT 0.00,
+  delivery_fee NUMERIC(14, 2) NOT NULL DEFAULT 0.00,
+  tax_total NUMERIC(14, 2) NOT NULL DEFAULT 0.00,
+  grand_total NUMERIC(14, 2) NOT NULL DEFAULT 0.00,
+  paid_total NUMERIC(14, 2) NOT NULL DEFAULT 0.00,
+  is_edited BOOLEAN NOT NULL DEFAULT false,
+  items JSONB NOT NULL DEFAULT '[]'::jsonb,
+  edit_history JSONB NOT NULL DEFAULT '[]'::jsonb,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  synced_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_orders_cloud_date ON orders_cloud (business_date DESC, created_at DESC);
+
+ALTER TABLE orders_cloud ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Allow public read on orders_cloud" ON orders_cloud;
+CREATE POLICY "Allow public read on orders_cloud"
+  ON orders_cloud FOR SELECT
+  USING (true);
+
+DROP POLICY IF EXISTS "Allow service role upsert on orders_cloud" ON orders_cloud;
+CREATE POLICY "Allow service role upsert on orders_cloud"
+  ON orders_cloud FOR ALL
+  USING (true);

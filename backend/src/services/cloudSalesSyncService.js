@@ -11,6 +11,7 @@ class CloudSalesSyncService {
     this._debounceTimer = null;
     this._interval = null;
     this._inFlight = false;
+    this._ordersInFlight = false;
     this._backfilledDates = new Set();
     this._skippedDates = new Set();
     this._todayDirty = true;
@@ -36,6 +37,13 @@ class CloudSalesSyncService {
           total_orders INTEGER DEFAULT 0,
           duration_ms INTEGER DEFAULT 0,
           created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+      `);
+      dbEngine.run(`
+        CREATE TABLE IF NOT EXISTS pwa_synced_orders_state (
+          order_id TEXT PRIMARY KEY,
+          synced_updated_at TEXT NOT NULL,
+          synced_at TEXT DEFAULT CURRENT_TIMESTAMP
         )
       `);
       this._logTableReady = true;
@@ -84,10 +92,13 @@ class CloudSalesSyncService {
 
   _getTargetConfig() {
     const url = String(process.env.CLOUD_SALES_SYNC_URL || DEFAULT_CLOUD_SYNC_URL).trim();
+    const ordersUrl = url
+      ? url.replace(/\/api\/sync\/?$/i, '/api/sync-orders')
+      : '';
     const secret = String(process.env.CLOUD_SYNC_SECRET || 'Azan@181314Sync2026').trim();
     const deviceId = String(process.env.CLOUD_DEVICE_ID || os.hostname() || 'primary').trim();
     const deviceName = String(process.env.CLOUD_DEVICE_NAME || `${os.hostname()} POS` || 'Main Counter').trim();
-    return { url, secret, deviceId, deviceName };
+    return { url, ordersUrl, secret, deviceId, deviceName };
   }
 
   buildDailyPayload(businessDate = dateUtils.getBusinessDate()) {
@@ -362,7 +373,196 @@ class CloudSalesSyncService {
   async _runFullSyncCycle() {
     const todayOk = await this.syncNow();
     const backfilled = todayOk ? await this.syncBackfill(30) : [];
-    return { todayOk, backfilled };
+    const ordersSynced = todayOk ? await this.syncPendingOrders({ batchSize: 25, maxBatches: 20 }) : 0;
+    return { todayOk, backfilled, ordersSynced };
+  }
+
+  _buildOrderCloudPayload(o) {
+    const { deviceId, deviceName } = this._getTargetConfig();
+    const items = dbEngine.all(`
+      SELECT
+        oi.product_name_snapshot AS name,
+        oi.quantity AS qty,
+        oi.final_unit_price AS unit_price,
+        oi.total_amount AS total,
+        oi.notes AS notes,
+        GROUP_CONCAT(oiv.variant_name_snapshot, ', ') AS variant
+      FROM order_items oi
+      LEFT JOIN order_item_variants oiv ON oiv.order_item_id = oi.id
+      WHERE oi.order_id = ? AND oi.deleted_at IS NULL
+      GROUP BY oi.id
+      ORDER BY oi.created_at ASC
+    `, o.id).map((it) => ({
+      name: it.name,
+      variant: it.variant || null,
+      qty: Number(it.qty || 1),
+      unit_price: Number(it.unit_price || 0),
+      total: Number(it.total || 0),
+      notes: it.notes || null
+    }));
+
+    const paymentRow = dbEngine.get(`
+      SELECT payment_method_label, payment_method
+      FROM order_payments
+      WHERE order_id = ? AND deleted_at IS NULL AND voided_at IS NULL
+      ORDER BY created_at DESC
+      LIMIT 1
+    `, o.id);
+
+    const auditRows = dbEngine.all(`
+      SELECT
+        a.action AS action,
+        a.reason AS reason,
+        a.old_value AS old_value,
+        a.new_value AS new_value,
+        a.created_at AS created_at,
+        u.username AS user_name
+      FROM order_audit_trail a
+      LEFT JOIN users u ON u.id = a.user_id
+      WHERE a.order_id = ?
+      ORDER BY a.created_at DESC
+      LIMIT 25
+    `, o.id);
+
+    const editHistory = auditRows.map((a) => ({
+      action: a.action,
+      user: a.user_name || 'Staff',
+      reason: a.reason || null,
+      old_value: a.old_value || null,
+      new_value: a.new_value || null,
+      at: a.created_at
+    }));
+
+    const isEdited = editHistory.some((e) =>
+      /EDIT|MODIFY|UPDATE|ITEM|DISCOUNT|CANCEL|VOID|REFUND/i.test(String(e.action || ''))
+    );
+
+    const customerName = [o.customer_first_name, o.customer_last_name]
+      .filter(Boolean)
+      .join(' ')
+      .trim() || null;
+
+    return {
+      order_id: o.id,
+      order_number: o.order_number,
+      business_date: o.business_date,
+      device_id: deviceId,
+      device_name: deviceName,
+      order_type: o.order_type || 'DINE_IN',
+      lifecycle_state: o.lifecycle_state || 'ACTIVE',
+      payment_state: o.payment_state || 'UNPAID',
+      payment_method: paymentRow?.payment_method_label || paymentRow?.payment_method || null,
+      customer_name: customerName,
+      customer_phone: o.customer_phone || null,
+      delivery_address: o.customer_address || null,
+      table_name: o.table_name || null,
+      waiter_name: o.waiter_name_snapshot || null,
+      rider_name: o.rider_name_snapshot || null,
+      cashier_name: o.cashier_name || null,
+      subtotal: Number(o.subtotal || 0),
+      discount_total: Number(o.discount_total || 0),
+      service_charge: Number(o.service_charge || 0),
+      delivery_fee: Number(o.delivery_fee || 0),
+      tax_total: Number(o.tax_total || 0),
+      grand_total: Number(o.grand_total || 0),
+      paid_total: Number(o.paid_total || 0),
+      is_edited: isEdited,
+      items,
+      edit_history: editHistory,
+      created_at: o.created_at,
+      updated_at: o.updated_at || o.created_at
+    };
+  }
+
+  getPendingOrdersCount(lookbackDays = 30) {
+    this._ensureLogTable();
+    if (!dbEngine.db || !this._logTableReady) return 0;
+    const today = dateUtils.getBusinessDate();
+    const cutoff = dateUtils.addBusinessDays(today, -(Math.max(1, lookbackDays) - 1));
+    const row = dbEngine.get(`
+      SELECT COUNT(*) AS cnt
+      FROM orders o
+      LEFT JOIN pwa_synced_orders_state s ON s.order_id = o.id
+      WHERE o.deleted_at IS NULL
+        AND o.business_date >= ?
+        AND (s.order_id IS NULL OR COALESCE(o.updated_at, o.created_at) != s.synced_updated_at)
+    `, cutoff);
+    return Number(row?.cnt || 0);
+  }
+
+  async syncPendingOrders({ batchSize = 25, maxBatches = 10, lookbackDays = 30 } = {}) {
+    this._ensureLogTable();
+    const { ordersUrl, secret } = this._getTargetConfig();
+    if (!ordersUrl || !dbEngine.db || !this._logTableReady || this._ordersInFlight) return 0;
+
+    this._ordersInFlight = true;
+    let totalSynced = 0;
+    try {
+      const today = dateUtils.getBusinessDate();
+      const cutoff = dateUtils.addBusinessDays(today, -(Math.max(1, lookbackDays) - 1));
+
+      for (let b = 0; b < maxBatches; b++) {
+        const rows = dbEngine.all(`
+          SELECT
+            o.*,
+            c.first_name AS customer_first_name,
+            c.last_name AS customer_last_name,
+            c.phone AS customer_phone,
+            c.address AS customer_address,
+            t.name AS table_name,
+            u.username AS cashier_name
+          FROM orders o
+          LEFT JOIN pwa_synced_orders_state s ON s.order_id = o.id
+          LEFT JOIN customers c ON c.id = o.customer_id
+          LEFT JOIN tables t ON t.id = o.table_id
+          LEFT JOIN users u ON u.id = o.cashier_user_id
+          WHERE o.deleted_at IS NULL
+            AND o.business_date >= ?
+            AND (s.order_id IS NULL OR COALESCE(o.updated_at, o.created_at) != s.synced_updated_at)
+          ORDER BY o.business_date DESC, o.created_at DESC
+          LIMIT ?
+        `, cutoff, batchSize);
+
+        if (!rows || rows.length === 0) break;
+
+        const payloadOrders = rows.map((r) => this._buildOrderCloudPayload(r));
+        const res = await fetch(ordersUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-sync-secret': secret
+          },
+          body: JSON.stringify({ orders: payloadOrders }),
+          signal: AbortSignal.timeout(10000)
+        });
+
+        if (!res.ok) {
+          break;
+        }
+
+        const markStmt = dbEngine.prepare(`
+          INSERT INTO pwa_synced_orders_state (order_id, synced_updated_at, synced_at)
+          VALUES (?, ?, CURRENT_TIMESTAMP)
+          ON CONFLICT(order_id) DO UPDATE SET
+            synced_updated_at = excluded.synced_updated_at,
+            synced_at = CURRENT_TIMESTAMP
+        `);
+        dbEngine.transaction(() => {
+          for (const r of rows) {
+            markStmt.run(r.id, String(r.updated_at || r.created_at || ''));
+          }
+        });
+
+        totalSynced += rows.length;
+        if (rows.length < batchSize) break;
+        await new Promise((r) => setTimeout(r, 40));
+      }
+      return totalSynced;
+    } catch {
+      return totalSynced;
+    } finally {
+      this._ordersInFlight = false;
+    }
   }
 
   getStatus() {
@@ -420,12 +620,19 @@ class CloudSalesSyncService {
       });
     }
 
+    const pendingOrdersCount = this.getPendingOrdersCount(30);
+    let syncedOrdersCount = 0;
+    if (this._logTableReady) {
+      const row = dbEngine.get(`SELECT COUNT(*) AS cnt FROM pwa_synced_orders_state`);
+      syncedOrdersCount = Number(row?.cnt || 0);
+    }
+
     return {
       configured: Boolean(url),
       targetUrl: url,
       deviceId,
       deviceName,
-      inFlight: this._inFlight,
+      inFlight: this._inFlight || this._ordersInFlight,
       todayDate: today,
       lastSuccessAt,
       lastSuccessDate,
@@ -434,6 +641,8 @@ class CloudSalesSyncService {
       lastError,
       pendingCount: pendingQueue.length,
       pendingQueue,
+      pendingOrdersCount,
+      syncedOrdersCount,
       backfilledCount: this._backfilledDates.size,
       recentLogs
     };
@@ -448,14 +657,29 @@ class CloudSalesSyncService {
     this._lastError = null;
     if (this._logTableReady) {
       dbEngine.run(`DELETE FROM pwa_sync_logs`);
+      const today = dateUtils.getBusinessDate();
+      const cutoff = dateUtils.addBusinessDays(today, -29);
+      dbEngine.run(`
+        INSERT INTO pwa_synced_orders_state (order_id, synced_updated_at, synced_at)
+        SELECT id, COALESCE(updated_at, created_at, ''), CURRENT_TIMESTAMP
+        FROM orders
+        WHERE deleted_at IS NULL AND business_date >= ?
+        ON CONFLICT(order_id) DO UPDATE SET
+          synced_updated_at = excluded.synced_updated_at,
+          synced_at = CURRENT_TIMESTAMP
+      `, cutoff);
     }
     return this.getStatus();
   }
 
   requeuePast30Days() {
+    this._ensureLogTable();
     this._backfilledDates.clear();
     this._skippedDates.clear();
     this._todayDirty = true;
+    if (this._logTableReady) {
+      dbEngine.run(`DELETE FROM pwa_synced_orders_state`);
+    }
     return this.getStatus();
   }
 
@@ -466,7 +690,12 @@ class CloudSalesSyncService {
     if (this._debounceTimer) clearTimeout(this._debounceTimer);
     this._debounceTimer = setTimeout(() => {
       this._debounceTimer = null;
-      void this.syncNow();
+      void (async () => {
+        const ok = await this.syncNow();
+        if (ok) {
+          await this.syncPendingOrders({ batchSize: 25, maxBatches: 2 });
+        }
+      })();
     }, delayMs);
   }
 
