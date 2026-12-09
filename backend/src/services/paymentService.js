@@ -20,6 +20,7 @@ import { printService } from './printService.js';
 import { OrderLifecycleState, PaymentState, KitchenState } from '../constants/orderStates.js';
 import { releaseTableIfIdle } from '../controllers/tableController.js';
 import { orderTotalsService } from './orderTotalsService.js';
+import { cloudSalesSyncService } from './cloudSalesSyncService.js';
 import crypto from 'crypto';
 
 /**
@@ -304,6 +305,8 @@ class PaymentService {
       });
     }
 
+    cloudSalesSyncService.scheduleSync();
+
     return {
       payment,
       order:          finalOrder,
@@ -404,6 +407,7 @@ class PaymentService {
       return { payment: refundPayment, order: this._hydrateOrder(orderId) };
     });
 
+    cloudSalesSyncService.scheduleSync();
     return result;
   }
 

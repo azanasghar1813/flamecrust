@@ -18,6 +18,7 @@ import { dbEngine } from '../database/sqlite.js';
 import { releaseTableIfIdle } from '../controllers/tableController.js';
 import { orderTotalsService } from './orderTotalsService.js';
 import { dateUtils } from '../utils/dateUtils.js';
+import { cloudSalesSyncService } from './cloudSalesSyncService.js';
 
 class OrderLifecycleService {
   /**
@@ -229,6 +230,7 @@ class OrderLifecycleService {
         context
       });
 
+      cloudSalesSyncService.scheduleSync();
       return updatedOrder;
     });
   }

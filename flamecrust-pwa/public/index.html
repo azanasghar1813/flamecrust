@@ -8,32 +8,38 @@
 
   <!-- PWA Meta Tags -->
   <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#0b0f19" />
+  <meta name="theme-color" content="#0b6b4b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="FC Sales" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
-  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="icon" type="image/webp" href="/logo.webp" />
 
-  <!-- Fonts: Inter / Outfit -->
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
 
   <style>
     :root {
-      --bg: #090c15;
-      --card-bg: rgba(18, 24, 38, 0.75);
-      --card-border: rgba(255, 255, 255, 0.08);
-      --primary: #f59e0b;
-      --primary-hover: #d97706;
-      --primary-glow: rgba(245, 158, 11, 0.25);
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #10b981;
-      --danger: #ef4444;
+      --bg: #eef3ef;
+      --card: #ffffff;
+      --card-mint: #e3f1e9;
+      --border: #dfe8e2;
+      --text: #0f1f18;
+      --text-muted: #5d7066;
+      --emerald: #0b6e4f;
+      --emerald-bright: #059669;
+      --emerald-soft: #e6f4ed;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --rose: #dc2626;
+      --rose-soft: #fee2e2;
+      --shadow: 0 6px 22px -6px rgba(15, 31, 24, 0.08);
     }
 
     * {
@@ -41,23 +47,16 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
-      user-select: none;
     }
 
     body {
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.12) 0%, transparent 60%),
-        radial-gradient(circle at 100% 100%, rgba(16, 185, 129, 0.05) 0%, transparent 50%);
+      background: var(--bg);
       color: var(--text);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
       overflow-x: hidden;
     }
 
-    /* Screen Transitions */
     .screen {
       display: none;
       width: 100%;
@@ -76,11 +75,17 @@
       align-items: center;
       justify-content: center;
       padding: 24px;
+      background: radial-gradient(circle at 50% 0%, #d8eee2 0%, var(--bg) 60%);
     }
 
     .pin-container {
       width: 100%;
       max-width: 340px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 28px 22px;
+      box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -88,58 +93,54 @@
     }
 
     .brand-logo {
-      width: 88px;
-      height: 88px;
-      border-radius: 50%;
-      border: 3px solid var(--primary);
-      box-shadow: 0 0 28px var(--primary-glow);
-      margin-bottom: 16px;
-      object-fit: cover;
-      background: #000;
+      width: 84px;
+      height: 84px;
+      margin-bottom: 14px;
+      object-fit: contain;
     }
 
     .brand-title {
       font-family: 'Outfit', sans-serif;
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: -0.5px;
-      color: #fff;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
       margin-bottom: 4px;
     }
 
     .brand-subtitle {
       font-size: 13px;
       color: var(--text-muted);
-      margin-bottom: 24px;
+      font-weight: 600;
+      margin-bottom: 20px;
     }
 
     .pin-dots {
       display: flex;
       gap: 14px;
-      margin-bottom: 28px;
+      margin-bottom: 18px;
     }
 
     .pin-dot {
       width: 14px;
       height: 14px;
       border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.25);
+      border: 2px solid #cbd5cf;
       background: transparent;
-      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: all 0.18s ease;
     }
 
     .pin-dot.filled {
-      background: var(--primary);
-      border-color: var(--primary);
-      box-shadow: 0 0 12px var(--primary-glow);
+      background: var(--emerald);
+      border-color: var(--emerald);
       transform: scale(1.15);
     }
 
     .pin-error {
-      color: var(--danger);
-      font-size: 13px;
+      color: var(--rose);
+      font-size: 12px;
+      font-weight: 700;
       height: 18px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       opacity: 0;
       transition: opacity 0.2s;
     }
@@ -151,692 +152,768 @@
     .keypad {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
+      gap: 12px;
       width: 100%;
     }
 
     .key-btn {
-      aspect-ratio: 1;
-      border-radius: 50%;
-      border: 1px solid var(--card-border);
-      background: rgba(255, 255, 255, 0.04);
-      color: #fff;
+      aspect-ratio: 1.1;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: #f8fbf9;
+      color: var(--text);
       font-family: 'Outfit', sans-serif;
       font-size: 22px;
-      font-weight: 600;
+      font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: all 0.15s;
+      transition: all 0.12s;
     }
 
     .key-btn:active {
-      background: rgba(245, 158, 11, 0.2);
-      border-color: var(--primary);
-      transform: scale(0.94);
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+      transform: scale(0.95);
     }
 
     .key-btn.action {
       background: transparent;
       border-color: transparent;
-      font-size: 15px;
+      font-size: 14px;
       color: var(--text-muted);
     }
 
     /* ==================================================== */
-    /* 2. MAIN DASHBOARD SCREEN                             */
+    /* 2. MAIN DASHBOARD                                    */
     /* ==================================================== */
     #dashScreen {
-      padding: 16px 18px 40px;
-      max-width: 520px;
+      padding: 18px 16px 40px;
+      max-width: 540px;
       margin: 0 auto;
+      gap: 14px;
     }
 
-    /* App Header */
-    .top-bar {
+    /* Top Header */
+    .top-header {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--card-border);
-      margin-bottom: 18px;
+      gap: 12px;
     }
 
-    .brand-badge {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-badge img {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 1.5px solid var(--primary);
-    }
-
-    .brand-name {
+    .page-title {
       font-family: 'Outfit', sans-serif;
-      font-size: 17px;
-      font-weight: 700;
-      color: #fff;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      color: var(--text);
       line-height: 1.1;
     }
 
-    .brand-sub {
-      font-size: 11px;
-      color: var(--primary);
+    .page-date {
+      font-size: 13px;
       font-weight: 600;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 4px;
     }
 
-    .top-actions {
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald-bright);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16);
+    }
+
+    .header-actions {
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .status-pill {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 20px;
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--accent);
-    }
-
-    .pulse-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
-      animation: pulse 1.8s infinite;
-    }
-
-    @keyframes pulse {
-
-      0%,
-      100% {
-        opacity: 1;
-        transform: scale(1);
-      }
-
-      50% {
-        opacity: 0.4;
-        transform: scale(0.85);
-      }
-    }
-
-    .icon-btn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--card-border);
-      color: var(--text-muted);
-      border-radius: 10px;
-      width: 34px;
-      height: 34px;
+    .icon-circle-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: all 0.15s;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s;
     }
 
-    .icon-btn:active {
-      transform: scale(0.92);
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.3);
+    .icon-circle-btn:active {
+      transform: scale(0.93);
     }
 
-    /* Date Bar & 6 AM Cycle */
-    .date-section {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
+    .icon-circle-btn.spin svg {
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Date Controls */
+    .date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 12px 14px;
-      margin-bottom: 18px;
-      backdrop-filter: blur(12px);
+      padding: 6px 10px;
+      box-shadow: var(--shadow);
     }
 
-    .business-cycle-tag {
+    .date-nav-group {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--primary);
-      margin-bottom: 8px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
+      gap: 6px;
     }
 
-    .date-nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .date-nav-btn {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--card-border);
-      color: #fff;
-      border-radius: 10px;
-      padding: 7px 12px;
+    .date-btn {
+      border: 1px solid var(--border);
+      background: #f6faf7;
+      color: var(--text);
       font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .date-nav-btn:active {
-      background: var(--primary);
-      color: #000;
-      border-color: var(--primary);
-    }
-
-    .date-display {
-      font-family: 'Outfit', sans-serif;
-      font-size: 16px;
       font-weight: 700;
-      color: #fff;
-      text-align: center;
-      flex: 1;
-    }
-
-    .date-picker-wrapper {
-      margin-top: 10px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .date-picker-input {
-      flex: 1;
-      background: rgba(0, 0, 0, 0.4);
-      border: 1px solid var(--card-border);
+      padding: 6px 10px;
       border-radius: 10px;
-      color: #fff;
-      padding: 7px 12px;
-      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .date-btn:active {
+      background: var(--emerald-soft);
+    }
+
+    .date-input {
+      border: 1px solid var(--border);
+      background: #f6faf7;
+      color: var(--text);
       font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 10px;
       outline: none;
     }
 
-    .date-picker-input:focus {
-      border-color: var(--primary);
+    /* Hero Row */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 12px;
     }
 
-    /* THE TWO HERO CARDS */
-    .cards-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-bottom: 22px;
+    @media (max-width: 400px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
-    .hero-card {
-      border-radius: 20px;
-      padding: 22px 20px;
+    .hero-sales-card {
+      background: linear-gradient(135deg, #0b5d42 0%, #05855b 100%);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 12px 26px -8px rgba(5, 133, 91, 0.45);
       position: relative;
       overflow: hidden;
-      backdrop-filter: blur(12px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-      transition: transform 0.2s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 138px;
     }
 
-    .hero-card.sales {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(18, 24, 38, 0.95) 100%);
-      border: 1.5px solid rgba(245, 158, 11, 0.35);
-    }
-
-    .hero-card.sales::after {
-      content: '';
+    .hero-sales-card::after {
+      content: "";
       position: absolute;
-      top: -30px;
-      right: -30px;
-      width: 120px;
-      height: 120px;
-      background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      top: -36px;
+      right: -36px;
       pointer-events: none;
     }
 
-    .hero-card.orders {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(18, 24, 38, 0.95) 100%);
-      border: 1.5px solid rgba(16, 185, 129, 0.3);
-    }
-
-    .card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-    }
-
-    .card-label {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      color: var(--text-muted);
+    .hero-label {
       display: flex;
       align-items: center;
       gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0.92;
     }
 
-    .card-icon {
-      font-size: 16px;
-    }
-
-    .hero-card.sales .card-label {
-      color: #fbbf24;
-    }
-
-    .hero-card.orders .card-label {
-      color: #34d399;
-    }
-
-    .card-value {
+    .hero-value {
       font-family: 'Outfit', sans-serif;
-      font-size: 38px;
+      font-size: 30px;
       font-weight: 800;
-      letter-spacing: -1px;
+      letter-spacing: -0.8px;
+      margin: 8px 0;
       line-height: 1.1;
-      color: #fff;
-      margin-bottom: 6px;
     }
 
-    .card-meta {
-      font-size: 12px;
-      color: var(--text-muted);
-      display: flex;
+    .hero-value .curr {
+      font-size: 15px;
+      font-weight: 700;
+      opacity: 0.9;
+      margin-right: 4px;
+    }
+
+    .hero-chip {
+      display: inline-flex;
       align-items: center;
       gap: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      width: fit-content;
     }
 
-    /* ORDER TYPE BREAKDOWN CARDS (Delivery, Dine In, Takeaway) */
-    .breakdown-section {
-      margin-bottom: 22px;
-    }
-
-    .section-head {
+    .hero-orders-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
       display: flex;
-      align-items: center;
+      flex-direction: column;
       justify-content: space-between;
-      margin-bottom: 12px;
+      min-height: 138px;
     }
 
-    .section-title {
-      font-family: 'Outfit', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      color: var(--text-muted);
+    .orders-label {
       display: flex;
       align-items: center;
       gap: 6px;
-    }
-
-    .section-badge {
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      padding: 3px 8px;
-      border-radius: 12px;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      color: var(--primary);
+      color: var(--text-muted);
     }
 
-    .breakdown-grid {
+    .orders-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .avg-pill {
+      display: inline-block;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    /* 3-Card Financial Strip */
+    .mini-grid-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
     }
 
-    @media (max-width: 420px) {
-      .breakdown-grid {
+    @media (max-width: 380px) {
+      .mini-grid-3 {
         grid-template-columns: 1fr;
-        gap: 8px;
       }
     }
 
-    .breakdown-card {
-      border-radius: 16px;
-      padding: 14px 12px;
+    .mini-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px 12px;
+      box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      position: relative;
-      overflow: hidden;
-      backdrop-filter: blur(12px);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-      border: 1px solid var(--card-border);
-      background: var(--card-bg);
-      transition: transform 0.15s, border-color 0.15s;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    .breakdown-card:hover {
-      transform: translateY(-2px);
+    .mini-card.net {
+      background: var(--card-mint);
+      border-color: #c8e3d3;
     }
 
-    .breakdown-card.delivery {
-      border-color: rgba(59, 130, 246, 0.35);
-      background: linear-gradient(145deg, rgba(59, 130, 246, 0.12) 0%, rgba(18, 24, 38, 0.95) 100%);
-    }
-
-    .breakdown-card.dinein {
-      border-color: rgba(16, 185, 129, 0.35);
-      background: linear-gradient(145deg, rgba(16, 185, 129, 0.12) 0%, rgba(18, 24, 38, 0.95) 100%);
-    }
-
-    .breakdown-card.takeaway {
-      border-color: rgba(245, 158, 11, 0.35);
-      background: linear-gradient(145deg, rgba(245, 158, 11, 0.12) 0%, rgba(18, 24, 38, 0.95) 100%);
-    }
-
-    .breakdown-card.expense {
-      border-color: rgba(244, 63, 94, 0.35);
-      background: linear-gradient(145deg, rgba(244, 63, 94, 0.12) 0%, rgba(18, 24, 38, 0.95) 100%);
-    }
-
-    .breakdown-card.opening {
-      border-color: rgba(245, 158, 11, 0.35);
-      background: linear-gradient(145deg, rgba(245, 158, 11, 0.12) 0%, rgba(18, 24, 38, 0.95) 100%);
-    }
-
-    .breakdown-card.net {
-      border-color: rgba(16, 185, 129, 0.35);
-      background: linear-gradient(145deg, rgba(16, 185, 129, 0.12) 0%, rgba(18, 24, 38, 0.95) 100%);
-    }
-
-    .breakdown-card.expense .breakdown-type { color: #fb7185; }
-    .breakdown-card.opening .breakdown-type { color: #fbbf24; }
-    .breakdown-card.net .breakdown-type { color: #34d399; }
-
-    .breakdown-top {
+    .mini-icon-box {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: #f3f7f4;
+      color: var(--text-muted);
       display: flex;
       align-items: center;
-      gap: 6px;
-      margin-bottom: 8px;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
     }
 
-    .breakdown-icon {
-      font-size: 16px;
-      line-height: 1;
+    .mini-card.net .mini-icon-box {
+      background: #ffffff;
+      color: var(--emerald);
     }
 
-    .breakdown-type {
+    .mini-title {
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.6px;
+      color: var(--text-muted);
+    }
+
+    .mini-card.net .mini-title {
+      color: var(--emerald);
+    }
+
+    .mini-val {
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .mini-val .pkr {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .mini-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mini-sub.active {
+      color: var(--emerald);
+    }
+
+    .status-dot-sm {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      display: inline-block;
+    }
+
+    /* Compact Expected Completion & Status Card */
+    .completion-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .completion-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .completion-expected-pill {
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .completion-cols {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .completion-box {
+      background: #f7faf8;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+
+    .completion-box .lbl {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-muted);
       text-transform: uppercase;
     }
 
-    .breakdown-card.delivery .breakdown-type {
-      color: #60a5fa;
-    }
-
-    .breakdown-card.dinein .breakdown-type {
-      color: #34d399;
-    }
-
-    .breakdown-card.takeaway .breakdown-type {
-      color: #fbbf24;
-    }
-
-    .breakdown-val {
+    .completion-box .amt {
       font-family: 'Outfit', sans-serif;
-      font-size: 18px;
+      font-size: 14px;
       font-weight: 800;
-      color: #fff;
-      letter-spacing: -0.4px;
-      line-height: 1.2;
-      margin-bottom: 4px;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .completion-box .cnt {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .completion-box.completed .lbl { color: var(--emerald); }
+    .completion-box.pending .lbl { color: var(--amber); }
+    .completion-box.cancelled .lbl { color: var(--rose); }
+
+    /* Section Header */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px 0;
+    }
+
+    .section-header h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .section-header span {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Surface List Card */
+    .list-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 8px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Order Types */
+    .otype-row {
+      padding: 12px 0;
+      border-bottom: 1px solid #edf2ee;
+    }
+
+    .otype-row:last-child {
+      border-bottom: none;
+    }
+
+    .otype-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .otype-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .otype-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .otype-icon.dinein { background: var(--emerald-soft); color: var(--emerald); }
+    .otype-icon.delivery { background: var(--amber-soft); color: var(--amber); }
+    .otype-icon.takeaway { background: var(--purple-soft); color: var(--purple); }
+
+    .otype-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .otype-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .otype-right {
+      text-align: right;
+    }
+
+    .otype-amount {
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .otype-pct {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      height: 5px;
+      border-radius: 999px;
+      background: #ebf1ed;
+      margin-top: 9px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .progress-fill.dinein { background: var(--emerald); }
+    .progress-fill.delivery { background: #b45309; }
+    .progress-fill.takeaway { background: #6d28d9; }
+
+    /* Expense & Terminal & History Rows */
+    .detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #edf2ee;
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .detail-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .tag-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: #f2f5f3;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 16px;
+    }
+
+    .tag-badge.terminal {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+    }
+
+    .date-pill-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #f3f7f4;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .date-pill-box .day {
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .date-pill-box .mon {
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .detail-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .breakdown-orders {
-      font-size: 11px;
+    .detail-sub {
+      font-size: 12px;
+      font-weight: 600;
       color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
     }
 
-    /* CONNECTED DEVICES SECTION */
-    .devices-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 18px;
-      padding: 14px 16px;
-      margin-bottom: 22px;
-      backdrop-filter: blur(12px);
+    .detail-right {
+      text-align: right;
+      flex-shrink: 0;
     }
 
-    .devices-head {
+    .detail-amt {
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .detail-amt.expense {
+      color: var(--rose);
+    }
+
+    .detail-delta {
+      font-size: 11px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .detail-delta.up { color: var(--emerald); }
+    .detail-delta.down { color: var(--rose); }
+
+    .expense-total-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .devices-title {
-      font-family: 'Outfit', sans-serif;
+      padding: 12px 0 6px;
+      border-top: 1px dashed var(--border);
       font-size: 13px;
       font-weight: 700;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
       color: var(--text-muted);
+    }
+
+    .expense-total-footer strong {
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .expand-btn {
+      width: 100%;
+      padding: 12px 0 8px;
+      border: none;
+      background: transparent;
+      color: var(--emerald);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
     }
 
-    .devices-badge {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 10px;
-      background: rgba(16, 185, 129, 0.15);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: var(--accent);
-      text-transform: uppercase;
-    }
-
-    .devices-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .device-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 12px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      border-radius: 12px;
-    }
-
-    .device-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .device-icon {
-      font-size: 18px;
-    }
-
-    .device-name {
-      font-size: 13px;
-      font-weight: 600;
-      color: #fff;
-    }
-
-    .device-orders {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .device-sales {
-      font-family: 'Outfit', sans-serif;
-      font-size: 14px;
-      font-weight: 700;
-      color: #fbbf24;
-    }
-
-    /* History Section */
-    .history-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 18px;
-      padding: 16px;
-      backdrop-filter: blur(12px);
-    }
-
-    .history-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-
-    .history-title {
-      font-family: 'Outfit', sans-serif;
-      font-size: 15px;
-      font-weight: 700;
-      color: #fff;
-    }
-
-    .history-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 260px;
-      overflow-y: auto;
-    }
-
-    .history-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
+    .history-row-click {
       cursor: pointer;
-      transition: all 0.15s;
+      border-radius: 12px;
+      padding-left: 6px;
+      padding-right: 6px;
+      transition: background 0.15s;
     }
 
-    .history-item:active,
-    .history-item.active {
-      border-color: var(--primary);
-      background: rgba(245, 158, 11, 0.08);
+    .history-row-click:hover {
+      background: #f5f9f6;
     }
 
-    .item-date {
-      font-size: 13px;
-      font-weight: 600;
-      color: #fff;
-    }
-
-    .item-orders {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .item-amount {
-      font-family: 'Outfit', sans-serif;
-      font-size: 15px;
-      font-weight: 700;
-      color: #fbbf24;
-      text-align: right;
+    .history-row-click.active {
+      background: var(--emerald-soft);
     }
 
     .footer-bar {
-      margin-top: 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-size: 11px;
+      font-weight: 700;
       color: var(--text-muted);
+      padding: 6px 2px;
     }
 
     .powered-by-wrapper {
-      margin-top: 18px;
       text-align: center;
-      padding-top: 14px;
-      border-top: 1px solid var(--card-border);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
     }
 
     .powered-by-link {
       color: var(--text-muted);
       text-decoration: none;
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 0.4px;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all 0.2s;
     }
 
     .powered-by-link span {
-      color: var(--primary);
-      font-weight: 700;
-      transition: color 0.2s;
-    }
-
-    .powered-by-link:hover,
-    .powered-by-link:active {
-      color: #fff;
-    }
-
-    .powered-by-link:hover span,
-    .powered-by-link:active span {
-      color: #fbbf24;
-      text-decoration: underline;
-    }
-
-    .spin {
-      animation: spin 0.8s linear infinite;
-    }
-
-    @keyframes spin {
-      from {
-        transform: rotate(0deg);
-      }
-
-      to {
-        transform: rotate(360deg);
-      }
+      color: var(--emerald);
+      font-weight: 800;
     }
   </style>
 </head>
 
 <body>
-
-  <!-- ==================================================== -->
-  <!-- SCREEN 1: PIN CODE (1813)                            -->
-  <!-- ==================================================== -->
+  <!-- 1. PIN LOCK SCREEN -->
   <section id="pinScreen" class="screen active">
     <div class="pin-container">
-      <img src="/logo.png" alt="Flame Crust" class="brand-logo" onerror="this.style.display='none'" />
-      <h1 class="brand-title">Flame Crust</h1>
-      <p class="brand-subtitle">Enter 4-Digit Owner PIN to View Sales</p>
+      <img src="/logo.webp" alt="Flame Crust Logo" class="brand-logo" onerror="this.style.display='none'" />
+      <h1 class="brand-title">Flame Crust POS</h1>
+      <p class="brand-subtitle">Enter Owner PIN to view live sales</p>
 
       <div class="pin-dots">
         <div class="pin-dot" id="dot0"></div>
@@ -845,7 +922,7 @@
         <div class="pin-dot" id="dot3"></div>
       </div>
 
-      <div class="pin-error" id="pinError">Invalid PIN. Try again.</div>
+      <div class="pin-error" id="pinError">Invalid PIN. Please try again.</div>
 
       <div class="keypad">
         <button class="key-btn" onclick="pressDigit('1')">1</button>
@@ -861,205 +938,220 @@
         <button class="key-btn" onclick="pressDigit('0')">0</button>
         <button class="key-btn action" onclick="deleteDigit()">⌫</button>
       </div>
-
-      <div style="margin-top: 24px; text-align: center;">
-        <a href="https://azanasghar.me" target="_blank" rel="noopener noreferrer" class="powered-by-link">
-          Powered By : <span>azanasghar.me</span>
-        </a>
-      </div>
     </div>
   </section>
 
-  <!-- ==================================================== -->
-  <!-- SCREEN 2: LIVE SALES DASHBOARD                       -->
-  <!-- ==================================================== -->
+  <!-- 2. DASHBOARD SCREEN -->
   <section id="dashScreen" class="screen">
-    <!-- Top Bar -->
-    <header class="top-bar">
-      <div class="brand-badge">
-        <img src="/logo.png" alt="DF" onerror="this.style.display='none'" />
+    <!-- Top Header -->
+    <div class="top-header">
+      <div>
+        <h1 class="page-title" id="headerTitle">Today’s Sales</h1>
+        <p class="page-date" id="dateDisplay">Loading date...</p>
+        <div class="live-pill" id="liveStatusPill">
+          <span class="live-dot"></span>
+          <span id="liveStatusText">Live • Syncing...</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-circle-btn" onclick="refreshData()" id="refreshBtn" title="Refresh Now">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+            <path d="M21 3v5h-5" />
+          </svg>
+        </button>
+        <button class="icon-circle-btn" onclick="lockScreen()" title="Lock App">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Date Selector Bar -->
+    <div class="date-bar">
+      <div class="date-nav-group">
+        <button class="date-btn" onclick="shiftDate(-1)">← Prev</button>
+        <button class="date-btn" id="nextBtn" onclick="shiftDate(1)">Next →</button>
+      </div>
+      <div class="date-nav-group">
+        <input type="date" id="calendarInput" class="date-input" onchange="pickDate(this.value)" />
+        <button class="date-btn" onclick="resetToToday()">Today</button>
+      </div>
+    </div>
+
+    <!-- Hero Cards -->
+    <div class="hero-grid">
+      <div class="hero-sales-card">
+        <div class="hero-label">↗ Grand Total Sales</div>
+        <div class="hero-value" id="totalSalesVal"><span class="curr">PKR</span>0</div>
+        <div class="hero-chip" id="salesSub">🕒 Business day • since 6:00 AM</div>
+      </div>
+
+      <div class="hero-orders-card">
+        <div class="orders-label">🧾 Total Orders</div>
+        <div class="orders-value" id="totalOrdersVal">0</div>
+        <div class="avg-pill" id="avgOrderVal">Avg: PKR 0</div>
+      </div>
+    </div>
+
+    <!-- 3-Card Financial Strip -->
+    <div class="mini-grid-3">
+      <div class="mini-card">
+        <div class="mini-icon-box">💼</div>
         <div>
-          <div class="brand-name">Flame Crust</div>
-          <div class="brand-sub">Owner Portal</div>
+          <div class="mini-title">Expenses</div>
+          <div class="mini-val" id="dailyExpensesVal"><span class="pkr">PKR</span>0</div>
         </div>
+        <div class="mini-sub" id="expensesCountVal">0 entries</div>
       </div>
 
-      <div class="top-actions">
-        <div class="status-pill">
-          <span class="pulse-dot"></span>
-          <span id="syncStatus">Online</span>
+      <div class="mini-card">
+        <div class="mini-icon-box">🕒</div>
+        <div>
+          <div class="mini-title">Opening</div>
+          <div class="mini-val" id="openingBalanceVal"><span class="pkr">PKR</span>0</div>
         </div>
-        <button class="icon-btn" onclick="lockScreen()" title="Lock Screen">🔒</button>
-      </div>
-    </header>
-
-    <!-- Business Day & Date Selection (6:00 AM - 6:00 AM Flow) -->
-    <div class="date-section">
-      <div class="business-cycle-tag">
-        <span>Business Day (6 AM — 6 AM)</span>
-        <span id="dayTag">Today</span>
+        <div class="mini-sub" id="shiftStatusVal"><span class="status-dot-sm"></span> No Shift</div>
       </div>
 
-      <div class="date-nav">
-        <button class="date-nav-btn" onclick="shiftDay(-1)">‹ Prev</button>
-        <div class="date-display" id="dateDisplay">Loading...</div>
-        <button class="date-nav-btn" onclick="shiftDay(1)" id="nextBtn">Next ›</button>
-      </div>
-
-      <div class="date-picker-wrapper">
-        <input type="date" id="calendarInput" class="date-picker-input" onchange="pickDate(this.value)" />
-        <button class="date-nav-btn" onclick="resetToToday()">Today</button>
+      <div class="mini-card net">
+        <div class="mini-icon-box">$</div>
+        <div>
+          <div class="mini-title">Net Sale</div>
+          <div class="mini-val" id="netAfterExpensesVal"><span class="pkr">PKR</span>0</div>
+        </div>
+        <div class="mini-sub active">Sales - Expenses</div>
       </div>
     </div>
 
-    <!-- The 2 Big Hero Cards -->
-    <div class="cards-grid">
-      <!-- 1. Total Sales Card -->
-      <div class="hero-card sales">
-        <div class="card-top">
-          <span class="card-label">
-            <span class="card-icon">💰</span> Grand Total Sales
-          </span>
-          <span class="card-meta">PKR</span>
-        </div>
-        <div class="card-value" id="totalSalesVal">PKR 0</div>
-        <div class="card-meta" id="salesSub">Calculated from 6:00 AM boundary</div>
+    <!-- Compact Completion & Expected After Completion Card -->
+    <div class="completion-card">
+      <div class="completion-head">
+        <span>Order Completion &amp; Forecast</span>
+        <span class="completion-expected-pill" id="expectedCompletionVal">Expected Total: PKR 0</span>
       </div>
-
-      <!-- 2. Total Orders Card -->
-      <div class="hero-card orders">
-        <div class="card-top">
-          <span class="card-label">
-            <span class="card-icon">🧾</span> Total Orders
-          </span>
-          <span class="card-meta" id="avgOrderVal">Avg: PKR 0</span>
+      <div class="completion-cols">
+        <div class="completion-box completed">
+          <div class="lbl">Completed</div>
+          <div class="amt" id="completedSalesVal">PKR 0</div>
+          <div class="cnt" id="completedOrdersVal">0 orders</div>
         </div>
-        <div class="card-value" id="totalOrdersVal">0</div>
-        <div class="card-meta" id="ordersSub">Active business day orders</div>
-      </div>
-    </div>
-
-    <!-- 3 Finance & Shift Cards (Expenses, Opening Balance, Net After Expenses) -->
-    <div class="breakdown-section">
-      <div class="section-head">
-        <span class="section-title">
-          <span>💼</span> Shift &amp; Expense Summary
-        </span>
-        <span class="section-badge" id="shiftStatusBadge">No Shift</span>
-      </div>
-
-      <div class="breakdown-grid">
-        <div class="breakdown-card expense">
-          <div class="breakdown-top">
-            <span class="breakdown-icon">🧾</span>
-            <span class="breakdown-type">Expenses</span>
-          </div>
-          <div class="breakdown-val" id="dailyExpensesVal">PKR 0</div>
-          <div class="breakdown-orders" id="expensesCountVal">0 Entries</div>
+        <div class="completion-box pending">
+          <div class="lbl">In Progress</div>
+          <div class="amt" id="pendingSalesVal">PKR 0</div>
+          <div class="cnt" id="pendingOrdersVal">0 open</div>
         </div>
-
-        <div class="breakdown-card opening">
-          <div class="breakdown-top">
-            <span class="breakdown-icon">🪙</span>
-            <span class="breakdown-type">Opening</span>
-          </div>
-          <div class="breakdown-val" id="openingBalanceVal">PKR 0</div>
-          <div class="breakdown-orders" id="shiftStatusVal">Drawer Float</div>
-        </div>
-
-        <div class="breakdown-card net">
-          <div class="breakdown-top">
-            <span class="breakdown-icon">📈</span>
-            <span class="breakdown-type">Net Sale</span>
-          </div>
-          <div class="breakdown-val" id="netAfterExpensesVal">PKR 0</div>
-          <div class="breakdown-orders">Sales - Expenses</div>
+        <div class="completion-box cancelled">
+          <div class="lbl">Cancelled</div>
+          <div class="amt" id="cancelledSalesVal">PKR 0</div>
+          <div class="cnt" id="cancelledOrdersVal">0 orders</div>
         </div>
       </div>
     </div>
 
-    <!-- 3 Order Type Breakdown Cards (Delivery, Dine In, Takeaway) -->
-    <div class="breakdown-section">
-      <div class="section-head">
-        <span class="section-title">
-          <span>📊</span> Order Types Breakdown
-        </span>
-        <span class="section-badge">All Devices</span>
+    <!-- Order Types -->
+    <div class="section-header">
+      <h2>Order Types</h2>
+      <span id="orderTypesCountBadge">0 orders</span>
+    </div>
+    <div class="list-card">
+      <div class="otype-row">
+        <div class="otype-top">
+          <div class="otype-left">
+            <div class="otype-icon dinein">🍴</div>
+            <div>
+              <div class="otype-name">Dine In</div>
+              <div class="otype-sub" id="dineInOrdersVal">0 orders</div>
+            </div>
+          </div>
+          <div class="otype-right">
+            <div class="otype-amount" id="dineInSalesVal">PKR 0</div>
+            <div class="otype-pct" id="dineInPctVal">0% of sales</div>
+          </div>
+        </div>
+        <div class="progress-track"><div class="progress-fill dinein" id="dineInBar"></div></div>
       </div>
 
-      <div class="breakdown-grid">
-        <!-- 1. Delivery Card -->
-        <div class="breakdown-card delivery">
-          <div class="breakdown-top">
-            <span class="breakdown-icon">🛵</span>
-            <span class="breakdown-type">Delivery</span>
+      <div class="otype-row">
+        <div class="otype-top">
+          <div class="otype-left">
+            <div class="otype-icon delivery">🛵</div>
+            <div>
+              <div class="otype-name">Delivery</div>
+              <div class="otype-sub" id="deliveryOrdersVal">0 orders</div>
+            </div>
           </div>
-          <div class="breakdown-val" id="deliverySalesVal">PKR 0</div>
-          <div class="breakdown-orders" id="deliveryOrdersVal">0 Orders</div>
+          <div class="otype-right">
+            <div class="otype-amount" id="deliverySalesVal">PKR 0</div>
+            <div class="otype-pct" id="deliveryPctVal">0% of sales</div>
+          </div>
         </div>
+        <div class="progress-track"><div class="progress-fill delivery" id="deliveryBar"></div></div>
+      </div>
 
-        <!-- 2. Dine In Card -->
-        <div class="breakdown-card dinein">
-          <div class="breakdown-top">
-            <span class="breakdown-icon">🍽️</span>
-            <span class="breakdown-type">Dine In</span>
+      <div class="otype-row">
+        <div class="otype-top">
+          <div class="otype-left">
+            <div class="otype-icon takeaway">🛍️</div>
+            <div>
+              <div class="otype-name">Takeaway</div>
+              <div class="otype-sub" id="takeawayOrdersVal">0 orders</div>
+            </div>
           </div>
-          <div class="breakdown-val" id="dineInSalesVal">PKR 0</div>
-          <div class="breakdown-orders" id="dineInOrdersVal">0 Orders</div>
+          <div class="otype-right">
+            <div class="otype-amount" id="takeawaySalesVal">PKR 0</div>
+            <div class="otype-pct" id="takeawayPctVal">0% of sales</div>
+          </div>
         </div>
+        <div class="progress-track"><div class="progress-fill takeaway" id="takeawayBar"></div></div>
+      </div>
+    </div>
 
-        <!-- 3. Takeaway Card -->
-        <div class="breakdown-card takeaway">
-          <div class="breakdown-top">
-            <span class="breakdown-icon">🥡</span>
-            <span class="breakdown-type">Takeaway</span>
-          </div>
-          <div class="breakdown-val" id="takeawaySalesVal">PKR 0</div>
-          <div class="breakdown-orders" id="takeawayOrdersVal">0 Orders</div>
+    <!-- Today's Expense Details -->
+    <div id="expenseDetailsSection" style="display: none;">
+      <div class="section-header" style="margin-bottom: 10px;">
+        <h2>Today’s Expense Details</h2>
+        <span id="expenseDetailsBadge">0 entries</span>
+      </div>
+      <div class="list-card">
+        <div id="expenseDetailsList"></div>
+        <div class="expense-total-footer">
+          <span>Total expenses</span>
+          <strong id="expenseFooterTotal">PKR 0</strong>
         </div>
       </div>
     </div>
 
-    <!-- Daily Expense Breakdown List -->
-    <div class="devices-card" id="expenseDetailsSection" style="display: none;">
-      <div class="devices-head">
-        <span class="devices-title">
-          <span>🧾</span> Today's Expense Details
-        </span>
-        <span class="devices-badge" id="expenseDetailsBadge">0 Items</span>
+    <!-- Connected POS Terminals -->
+    <div id="devicesSection" style="display: none;">
+      <div class="section-header" style="margin-bottom: 10px;">
+        <h2>Connected POS Terminals</h2>
+        <span id="devicesBadge">0 synced</span>
       </div>
-      <div class="devices-list" id="expenseDetailsList"></div>
+      <div class="list-card" id="devicesList"></div>
     </div>
 
-    <!-- Synced POS Devices List (PC, Laptop, etc.) -->
-    <div class="devices-card" id="devicesSection" style="display: none;">
-      <div class="devices-head">
-        <span class="devices-title">
-          <span>🖥️</span> Connected POS Terminals
-        </span>
-        <span class="devices-badge" id="devicesBadge">0 Terminals</span>
-      </div>
-      <div class="devices-list" id="devicesList"></div>
+    <!-- Recent Days -->
+    <div class="section-header">
+      <h2>Recent Days</h2>
+      <span>Online cloud data</span>
     </div>
-
-    <!-- Past Days History (Contacting Online DB) -->
-    <div class="history-card">
-      <div class="history-head">
-        <div class="history-title">Recent Days (Online Cloud Data)</div>
-        <button class="icon-btn" onclick="refreshData()" id="refreshBtn" title="Refresh Now">🔄</button>
-      </div>
-
-      <div class="history-list" id="historyList">
-        <div style="text-align: center; color: var(--text-muted); font-size: 13px; padding: 20px;">
+    <div class="list-card">
+      <div id="historyList">
+        <div style="text-align: center; color: var(--text-muted); font-size: 13px; padding: 18px;">
           Fetching past days from online database...
         </div>
       </div>
+      <button class="expand-btn" id="expandHistoryBtn" style="display: none;" onclick="toggleHistoryExpand()">
+        View all 30 days ▾
+      </button>
     </div>
 
-    <!-- Footer -->
     <footer class="footer-bar">
       <span id="lastUpdated">Updated: Just now</span>
-      <span>Flame Crust POS • PWA</span>
+      <span>Flame Crust POS • Cloud Live</span>
     </footer>
 
     <div class="powered-by-wrapper">
@@ -1069,43 +1161,50 @@
     </div>
   </section>
 
-  <!-- Script Logic -->
   <script>
-    const CORRECT_PIN = '0300';
+    const CORRECT_PIN = '1813';
     let enteredPin = '';
     let currentBusinessDate = '';
     let selectedDate = '';
     let isFetching = false;
     let pollInterval = null;
+    let fullHistoryCache = [];
+    let isHistoryExpanded = false;
 
-    // --- 1. Business Day Calculation (6 AM to 6 AM) ---
+    const formatPkr = (n) => Number(n || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 });
+
     function getBusinessDate(dateObj = new Date()) {
       const d = new Date(dateObj);
-      if (d.getHours() < 6) {
-        d.setDate(d.getDate() - 1);
-      }
+      if (d.getHours() < 6) d.setDate(d.getDate() - 1);
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
       return `${y}-${m}-${day}`;
     }
 
-    function formatDisplayDate(dateStr) {
+    function formatLongDate(dateStr) {
       if (!dateStr) return '';
       const [y, m, d] = dateStr.split('-').map(Number);
       const dt = new Date(y, m - 1, d);
-      const options = { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' };
-      return dt.toLocaleDateString('en-GB', options);
+      return dt.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     }
 
-    // --- 2. PIN Management ---
+    function timeAgoLabel(isoStr) {
+      if (!isoStr) return 'Synced just now';
+      const diffMin = Math.max(0, Math.floor((Date.now() - new Date(isoStr).getTime()) / 60000));
+      if (diffMin <= 0) return 'Synced just now';
+      if (diffMin === 1) return 'Synced 1 min ago';
+      if (diffMin < 60) return `Synced ${diffMin} min ago`;
+      const hrs = Math.floor(diffMin / 60);
+      return `Synced ${hrs}h ago`;
+    }
+
+    // --- PIN Management ---
     function pressDigit(d) {
       if (enteredPin.length < 4) {
         enteredPin += d;
         updateDots();
-        if (enteredPin.length === 4) {
-          validatePin();
-        }
+        if (enteredPin.length === 4) validatePin();
       }
     }
 
@@ -1124,9 +1223,7 @@
     function updateDots() {
       for (let i = 0; i < 4; i++) {
         const dot = document.getElementById(`dot${i}`);
-        if (dot) {
-          dot.classList.toggle('filled', i < enteredPin.length);
-        }
+        if (dot) dot.classList.toggle('filled', i < enteredPin.length);
       }
     }
 
@@ -1153,25 +1250,20 @@
       clearPin();
     }
 
-    // Keyboard support for PIN
     window.addEventListener('keydown', (e) => {
       if (document.getElementById('pinScreen').classList.contains('active')) {
-        if (/^[0-9]$/.test(e.key)) {
-          pressDigit(e.key);
-        } else if (e.key === 'Backspace') {
-          deleteDigit();
-        } else if (e.key === 'Escape') {
-          clearPin();
-        }
+        if (/^[0-9]$/.test(e.key)) pressDigit(e.key);
+        else if (e.key === 'Backspace') deleteDigit();
+        else if (e.key === 'Escape') clearPin();
       }
     });
 
-    // --- 3. Dashboard Navigation & Fetching ---
+    // --- Dashboard ---
     function showDashboard() {
       document.getElementById('pinScreen').classList.remove('active');
       document.getElementById('dashScreen').classList.add('active');
 
-      currentBusinessDate = getBusinessDate(new Date());
+      currentBusinessDate = getBusinessDate();
       selectedDate = currentBusinessDate;
       document.getElementById('calendarInput').value = selectedDate;
 
@@ -1180,30 +1272,27 @@
 
       clearInterval(pollInterval);
       pollInterval = setInterval(() => {
-        // Only auto-poll if viewing today's business day
-        if (selectedDate === currentBusinessDate) {
+        if (selectedDate === getBusinessDate()) {
           fetchDateData(selectedDate, true);
         }
-      }, 30000); // 30 sec auto-poll
+      }, 30000);
     }
 
-    function shiftDay(delta) {
+    function shiftDate(delta) {
       const [y, m, d] = selectedDate.split('-').map(Number);
       const dt = new Date(y, m - 1, d);
       dt.setDate(dt.getDate() + delta);
-      const nextDateStr = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
-
-      // Do not allow picking future dates beyond current business day
-      if (nextDateStr > currentBusinessDate) return;
-
-      selectedDate = nextDateStr;
+      const nextStr = getBusinessDate(new Date(dt.setHours(12)));
+      if (nextStr > currentBusinessDate) return;
+      selectedDate = nextStr;
       document.getElementById('calendarInput').value = selectedDate;
       fetchDateData(selectedDate);
     }
 
     function pickDate(val) {
       if (!val) return;
-      selectedDate = val;
+      selectedDate = val > currentBusinessDate ? currentBusinessDate : val;
+      document.getElementById('calendarInput').value = selectedDate;
       fetchDateData(selectedDate);
     }
 
@@ -1217,83 +1306,111 @@
       if (isFetching && !isSilent) return;
       isFetching = true;
 
-      // Update UI Header
       const isToday = (dateStr === currentBusinessDate);
-      document.getElementById('dayTag').innerText = isToday ? 'Today' : 'Past Day';
-      document.getElementById('dateDisplay').innerText = formatDisplayDate(dateStr);
-      document.getElementById('nextBtn').style.opacity = isToday ? '0.3' : '1';
+      document.getElementById('headerTitle').innerText = isToday ? 'Today’s Sales' : 'Daily Sales';
+      document.getElementById('dateDisplay').innerText = formatLongDate(dateStr);
+      document.getElementById('nextBtn').style.opacity = isToday ? '0.35' : '1';
       document.getElementById('nextBtn').style.pointerEvents = isToday ? 'none' : 'auto';
-
-      if (!isSilent) {
-        document.getElementById('totalSalesVal').innerText = 'Loading...';
-        document.getElementById('totalOrdersVal').innerText = '...';
-        document.getElementById('deliverySalesVal').innerText = '...';
-        document.getElementById('deliveryOrdersVal').innerText = '...';
-        document.getElementById('dineInSalesVal').innerText = '...';
-        document.getElementById('dineInOrdersVal').innerText = '...';
-        document.getElementById('takeawaySalesVal').innerText = '...';
-        document.getElementById('takeawayOrdersVal').innerText = '...';
-        document.getElementById('dailyExpensesVal').innerText = '...';
-        document.getElementById('openingBalanceVal').innerText = '...';
-        document.getElementById('netAfterExpensesVal').innerText = '...';
-      }
 
       try {
         const res = await fetch(`/api/sales?date=${dateStr}&pin=${CORRECT_PIN}`);
         const result = await res.json();
 
         if (result.success && result.data) {
-          const sales = Number(result.data.total_sales || 0);
-          const orders = parseInt(result.data.total_orders || 0, 10);
+          const d = result.data;
+          const sales = Number(d.total_sales || 0);
+          const orders = parseInt(d.total_orders || 0, 10);
 
-          const delSales = Number(result.data.delivery_sales || 0);
-          const delOrders = parseInt(result.data.delivery_orders || 0, 10);
+          const delSales = Number(d.delivery_sales || 0);
+          const delOrders = parseInt(d.delivery_orders || 0, 10);
+          const dineSales = Number(d.dine_in_sales || 0);
+          const dineOrders = parseInt(d.dine_in_orders || 0, 10);
+          const takeSales = Number(d.takeaway_sales || 0);
+          const takeOrders = parseInt(d.takeaway_orders || 0, 10);
 
-          const dineSales = Number(result.data.dine_in_sales || 0);
-          const dineOrders = parseInt(result.data.dine_in_orders || 0, 10);
+          const compSales = Number(d.completed_sales || 0);
+          const compOrders = parseInt(d.completed_orders || 0, 10);
+          const pendSales = Number(d.pending_sales || 0);
+          const pendOrders = parseInt(d.pending_orders || 0, 10);
+          const expectedCompletion = Number(d.expected_after_completion ?? (sales + pendSales));
+          const cancSales = Number(d.cancelled_sales || 0);
+          const cancOrders = parseInt(d.cancelled_orders || 0, 10);
 
-          const takeSales = Number(result.data.takeaway_sales || 0);
-          const takeOrders = parseInt(result.data.takeaway_orders || 0, 10);
+          const dailyExp = Number(d.daily_expenses || 0);
+          const expCount = parseInt(d.expenses_count || 0, 10);
+          const openBal = Number(d.opening_balance || 0);
+          const isShiftOpen = Boolean(d.shift_open);
+          const netSale = Number(d.net_after_expenses ?? (sales - dailyExp));
 
-          const dailyExp = Number(result.data.daily_expenses || 0);
-          const expCount = parseInt(result.data.expenses_count || 0, 10);
-          const openBal = Number(result.data.opening_balance || 0);
-          const isShiftOpen = Boolean(result.data.shift_open);
-          const netSale = Number(result.data.net_after_expenses ?? (sales - dailyExp));
+          document.getElementById('liveStatusText').innerText = `${isToday ? 'Live' : 'Archive'} • ${timeAgoLabel(d.updated_at)}`;
+          document.getElementById('totalSalesVal').innerHTML = `<span class="curr">PKR</span>${formatPkr(sales)}`;
+          document.getElementById('totalOrdersVal').innerText = formatPkr(orders);
+          const aov = orders > 0 ? Math.round(sales / orders) : 0;
+          document.getElementById('avgOrderVal').innerText = `Avg: PKR ${formatPkr(aov)}`;
+          document.getElementById('salesSub').innerText = isToday
+            ? '🕒 Business day • since 6:00 AM'
+            : `📅 Business day • ${dateStr}`;
 
-          // 1. Hero Grand Totals
-          document.getElementById('totalSalesVal').innerText = `PKR ${sales.toLocaleString('en-PK')}`;
-          document.getElementById('totalOrdersVal').innerText = `${orders.toLocaleString('en-PK')} Orders`;
+          // Financial Strip
+          document.getElementById('dailyExpensesVal').innerHTML = `<span class="pkr">PKR</span>${formatPkr(dailyExp)}`;
+          document.getElementById('expensesCountVal').innerText = `${expCount} ${expCount === 1 ? 'entry' : 'entries'}`;
+          document.getElementById('openingBalanceVal').innerHTML = `<span class="pkr">PKR</span>${formatPkr(openBal)}`;
+          const shiftEl = document.getElementById('shiftStatusVal');
+          shiftEl.className = `mini-sub ${isShiftOpen ? 'active' : ''}`;
+          shiftEl.innerHTML = `<span class="status-dot-sm"></span> ${isShiftOpen ? 'Shift Active' : (openBal > 0 ? 'Closed' : 'No Shift')}`;
+          document.getElementById('netAfterExpensesVal').innerHTML = `${netSale < 0 ? '-' : ''}<span class="pkr">PKR</span>${formatPkr(Math.abs(netSale))}`;
 
-          // 1b. Shift & Expense Summary
-          document.getElementById('dailyExpensesVal').innerText = `PKR ${dailyExp.toLocaleString('en-PK')}`;
-          document.getElementById('expensesCountVal').innerText = `${expCount} ${expCount === 1 ? 'Entry' : 'Entries'}`;
-          document.getElementById('openingBalanceVal').innerText = `PKR ${openBal.toLocaleString('en-PK')}`;
-          document.getElementById('shiftStatusVal').innerText = isShiftOpen ? 'Shift Active' : (openBal > 0 ? 'Shift Recorded' : 'No Shift');
-          document.getElementById('shiftStatusBadge').innerText = isShiftOpen ? 'Shift Open' : (openBal > 0 ? 'Closed' : 'Optional');
-          document.getElementById('netAfterExpensesVal').innerText = `${netSale < 0 ? '-' : ''}PKR ${Math.abs(netSale).toLocaleString('en-PK')}`;
+          // Completion & Expected Strip
+          document.getElementById('expectedCompletionVal').innerText = `Expected Total: PKR ${formatPkr(expectedCompletion)}`;
+          document.getElementById('completedSalesVal').innerText = `PKR ${formatPkr(compSales)}`;
+          document.getElementById('completedOrdersVal').innerText = `${compOrders} orders`;
+          document.getElementById('pendingSalesVal').innerText = `PKR ${formatPkr(pendSales)}`;
+          document.getElementById('pendingOrdersVal').innerText = `${pendOrders} open`;
+          document.getElementById('cancelledSalesVal').innerText = `PKR ${formatPkr(cancSales)}`;
+          document.getElementById('cancelledOrdersVal').innerText = `${cancOrders} orders`;
 
+          // Order Types
+          document.getElementById('orderTypesCountBadge').innerText = `${orders} orders`;
+          const pct = (v) => (sales > 0 ? Math.round((v / sales) * 100) : 0);
+
+          document.getElementById('dineInSalesVal').innerText = `PKR ${formatPkr(dineSales)}`;
+          document.getElementById('dineInOrdersVal').innerText = `${dineOrders} orders`;
+          document.getElementById('dineInPctVal').innerText = `${pct(dineSales)}% of sales`;
+          document.getElementById('dineInBar').style.width = `${pct(dineSales)}%`;
+
+          document.getElementById('deliverySalesVal').innerText = `PKR ${formatPkr(delSales)}`;
+          document.getElementById('deliveryOrdersVal').innerText = `${delOrders} orders`;
+          document.getElementById('deliveryPctVal').innerText = `${pct(delSales)}% of sales`;
+          document.getElementById('deliveryBar').style.width = `${pct(delSales)}%`;
+
+          document.getElementById('takeawaySalesVal').innerText = `PKR ${formatPkr(takeSales)}`;
+          document.getElementById('takeawayOrdersVal').innerText = `${takeOrders} orders`;
+          document.getElementById('takeawayPctVal').innerText = `${pct(takeSales)}% of sales`;
+          document.getElementById('takeawayBar').style.width = `${pct(takeSales)}%`;
+
+          // Expense Details
           const expSec = document.getElementById('expenseDetailsSection');
           const expList = document.getElementById('expenseDetailsList');
-          const expBadge = document.getElementById('expenseDetailsBadge');
-          const expItems = Array.isArray(result.data.expense_items) ? result.data.expense_items : [];
+          const expItems = Array.isArray(d.expense_items) ? d.expense_items : [];
           if (expItems.length > 0) {
             expSec.style.display = 'block';
-            expBadge.innerText = `${expItems.length} Item${expItems.length > 1 ? 's' : ''}`;
+            document.getElementById('expenseDetailsBadge').innerText = `${expItems.length} ${expItems.length === 1 ? 'entry' : 'entries'}`;
+            document.getElementById('expenseFooterTotal').innerText = `PKR ${formatPkr(dailyExp)}`;
             expList.innerHTML = '';
-            expItems.forEach(item => {
+            expItems.forEach((item) => {
               const row = document.createElement('div');
-              row.className = 'device-row';
-              const amt = Number(item.amount || 0).toLocaleString('en-PK');
+              row.className = 'detail-row';
               row.innerHTML = `
-                <div class="device-info">
-                  <span class="device-icon">💸</span>
-                  <div>
-                    <div class="device-name">${item.category || 'Expense'}</div>
-                    <div class="device-orders">${item.description || 'Store / Kitchen expense'}</div>
+                <div class="detail-left">
+                  <div class="tag-badge">🏷️</div>
+                  <div style="min-width:0;">
+                    <div class="detail-title">${item.category || 'Expense'}</div>
+                    <div class="detail-sub">${item.description || 'Store / Kitchen expense'}</div>
                   </div>
                 </div>
-                <div class="device-sales" style="color:#fb7185;">PKR ${amt}</div>
+                <div class="detail-right">
+                  <div class="detail-amt expense">- PKR ${formatPkr(item.amount)}</div>
+                </div>
               `;
               expList.appendChild(row);
             });
@@ -1301,48 +1418,29 @@
             expSec.style.display = 'none';
           }
 
-          // 2. Breakdown Cards
-          document.getElementById('deliverySalesVal').innerText = `PKR ${delSales.toLocaleString('en-PK')}`;
-          document.getElementById('deliveryOrdersVal').innerText = `${delOrders.toLocaleString('en-PK')} Orders`;
-
-          document.getElementById('dineInSalesVal').innerText = `PKR ${dineSales.toLocaleString('en-PK')}`;
-          document.getElementById('dineInOrdersVal').innerText = `${dineOrders.toLocaleString('en-PK')} Orders`;
-
-          document.getElementById('takeawaySalesVal').innerText = `PKR ${takeSales.toLocaleString('en-PK')}`;
-          document.getElementById('takeawayOrdersVal').innerText = `${takeOrders.toLocaleString('en-PK')} Orders`;
-
-          const aov = orders > 0 ? Math.round(sales / orders) : 0;
-          document.getElementById('avgOrderVal').innerText = `Avg: PKR ${aov.toLocaleString('en-PK')}`;
-          document.getElementById('salesSub').innerText = isToday
-            ? 'Live updated across all active POS devices'
-            : `Completed business day (${dateStr})`;
-
-          // 3. Connected Devices Breakdown
+          // Connected POS Terminals
           const devicesSec = document.getElementById('devicesSection');
           const devicesList = document.getElementById('devicesList');
-          const devicesBadge = document.getElementById('devicesBadge');
-
-          if (Array.isArray(result.data.devices) && result.data.devices.length > 0) {
+          const devs = Array.isArray(d.devices) ? d.devices : [];
+          if (devs.length > 0) {
             devicesSec.style.display = 'block';
-            devicesBadge.innerText = `${result.data.devices.length} Terminal${result.data.devices.length > 1 ? 's' : ''}`;
+            document.getElementById('devicesBadge').innerText = `${devs.length} synced`;
             devicesList.innerHTML = '';
-            result.data.devices.forEach(dev => {
+            devs.forEach((dev) => {
               const row = document.createElement('div');
-              row.className = 'device-row';
-              const nameLower = (dev.device_name || '').toLowerCase();
-              const devIcon = nameLower.includes('laptop') ? '💻' : '🖥️';
-              const devSales = Number(dev.total_sales || 0).toLocaleString('en-PK');
-              const devOrders = parseInt(dev.total_orders || 0, 10);
-
+              row.className = 'detail-row';
               row.innerHTML = `
-                <div class="device-info">
-                  <span class="device-icon">${devIcon}</span>
-                  <div>
-                    <div class="device-name">${dev.device_name || dev.device_id || 'POS Terminal'}</div>
-                    <div class="device-orders">${devOrders} orders synced</div>
+                <div class="detail-left">
+                  <div class="tag-badge terminal">🖥️</div>
+                  <div style="min-width:0;">
+                    <div class="detail-title">${dev.device_name || dev.device_id || 'Main Counter'}</div>
+                    <div class="detail-sub" style="color:var(--emerald);">● Online · ${timeAgoLabel(dev.updated_at || d.updated_at)}</div>
                   </div>
                 </div>
-                <div class="device-sales">PKR ${devSales}</div>
+                <div class="detail-right">
+                  <div class="detail-amt">PKR ${formatPkr(dev.total_sales)}</div>
+                  <div class="detail-sub">${parseInt(dev.total_orders || 0, 10)} orders</div>
+                </div>
               `;
               devicesList.appendChild(row);
             });
@@ -1352,119 +1450,128 @@
 
           const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
           document.getElementById('lastUpdated').innerText = `Updated: ${nowTime}`;
-        } else {
-          document.getElementById('totalSalesVal').innerText = 'PKR 0';
-          document.getElementById('totalOrdersVal').innerText = '0 Orders';
-          document.getElementById('deliverySalesVal').innerText = 'PKR 0';
-          document.getElementById('deliveryOrdersVal').innerText = '0 Orders';
-          document.getElementById('dineInSalesVal').innerText = 'PKR 0';
-          document.getElementById('dineInOrdersVal').innerText = '0 Orders';
-          document.getElementById('takeawaySalesVal').innerText = 'PKR 0';
-          document.getElementById('takeawayOrdersVal').innerText = '0 Orders';
-          document.getElementById('avgOrderVal').innerText = 'Avg: PKR 0';
-          document.getElementById('dailyExpensesVal').innerText = 'PKR 0';
-          document.getElementById('expensesCountVal').innerText = '0 Entries';
-          document.getElementById('openingBalanceVal').innerText = 'PKR 0';
-          document.getElementById('shiftStatusVal').innerText = 'Drawer Float';
-          document.getElementById('shiftStatusBadge').innerText = 'No Shift';
-          document.getElementById('netAfterExpensesVal').innerText = 'PKR 0';
-          document.getElementById('expenseDetailsSection').style.display = 'none';
-          document.getElementById('devicesSection').style.display = 'none';
         }
       } catch (err) {
         console.error('Fetch sales error:', err);
-        if (!isSilent) {
-          document.getElementById('totalSalesVal').innerText = 'Offline / Error';
-          document.getElementById('deliverySalesVal').innerText = 'PKR 0';
-          document.getElementById('dineInSalesVal').innerText = 'PKR 0';
-          document.getElementById('takeawaySalesVal').innerText = 'PKR 0';
-        }
+        document.getElementById('liveStatusText').innerText = 'Offline / Waiting for sync';
       } finally {
         isFetching = false;
       }
     }
 
-    async function fetchHistory() {
+    function renderHistoryList() {
       const listEl = document.getElementById('historyList');
+      const expandBtn = document.getElementById('expandHistoryBtn');
+      if (!fullHistoryCache.length) {
+        listEl.innerHTML = `<div style="text-align: center; color: var(--text-muted); font-size: 13px; padding: 18px;">No historical cloud records found yet.</div>`;
+        expandBtn.style.display = 'none';
+        return;
+      }
+
+      const visible = isHistoryExpanded ? fullHistoryCache : fullHistoryCache.slice(0, 7);
+      listEl.innerHTML = '';
+
+      visible.forEach((item, idx) => {
+        const [y, m, d] = String(item.business_date).split('-').map(Number);
+        const dt = new Date(y, (m || 1) - 1, d || 1);
+        const dayNum = String(d || 1);
+        const monShort = dt.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
+        const weekday = dt.toLocaleDateString('en-US', { weekday: 'long' });
+
+        const sales = Number(item.total_sales || 0);
+        const orders = parseInt(item.total_orders || 0, 10);
+        const aov = orders > 0 ? Math.round(sales / orders) : 0;
+
+        // Compare against next older day in fullHistoryCache
+        const prevItem = fullHistoryCache[idx + 1];
+        let deltaHtml = '';
+        if (prevItem && Number(prevItem.total_sales) > 0) {
+          const prevSales = Number(prevItem.total_sales);
+          const pctDiff = ((sales - prevSales) / prevSales) * 100;
+          const up = pctDiff >= 0;
+          deltaHtml = `<div class="detail-delta ${up ? 'up' : 'down'}">${up ? '▲' : '▼'} ${Math.abs(pctDiff).toFixed(1)}%</div>`;
+        }
+
+        const row = document.createElement('div');
+        row.className = `detail-row history-row-click ${item.business_date === selectedDate ? 'active' : ''}`;
+        row.onclick = () => {
+          selectedDate = item.business_date;
+          document.getElementById('calendarInput').value = selectedDate;
+          fetchDateData(selectedDate);
+          renderHistoryList();
+        };
+
+        row.innerHTML = `
+          <div class="detail-left">
+            <div class="date-pill-box">
+              <span class="day">${dayNum}</span>
+              <span class="mon">${monShort}</span>
+            </div>
+            <div style="min-width:0;">
+              <div class="detail-title">${weekday}</div>
+              <div class="detail-sub">${orders} orders · Avg PKR ${formatPkr(aov)}</div>
+            </div>
+          </div>
+          <div class="detail-right">
+            <div class="detail-amt">PKR ${formatPkr(sales)}</div>
+            ${deltaHtml}
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+
+      if (fullHistoryCache.length > 7) {
+        expandBtn.style.display = 'flex';
+        expandBtn.innerText = isHistoryExpanded ? 'Show less ▴' : `View all ${fullHistoryCache.length} days ▾`;
+      } else {
+        expandBtn.style.display = 'none';
+      }
+    }
+
+    function toggleHistoryExpand() {
+      isHistoryExpanded = !isHistoryExpanded;
+      renderHistoryList();
+    }
+
+    async function fetchHistory() {
       try {
         const res = await fetch(`/api/sales?history=true&pin=${CORRECT_PIN}`);
         const result = await res.json();
-
-        if (result.success && Array.isArray(result.history) && result.history.length > 0) {
-          listEl.innerHTML = '';
-          result.history.forEach(item => {
-            const row = document.createElement('div');
-            row.className = `history-item ${item.business_date === selectedDate ? 'active' : ''}`;
-            row.onclick = () => {
-              selectedDate = item.business_date;
-              document.getElementById('calendarInput').value = selectedDate;
-              fetchDateData(selectedDate);
-              // Highlight selected
-              document.querySelectorAll('.history-item').forEach(el => el.classList.remove('active'));
-              row.classList.add('active');
-            };
-
-            const salesNum = Number(item.total_sales || 0).toLocaleString('en-PK');
-            const ordersNum = parseInt(item.total_orders || 0, 10);
-
-            row.innerHTML = `
-              <div>
-                <div class="item-date">${formatDisplayDate(item.business_date)}</div>
-                <div class="item-orders">${ordersNum} orders completed</div>
-              </div>
-              <div class="item-amount">PKR ${salesNum}</div>
-            `;
-            listEl.appendChild(row);
-          });
-        } else {
-          listEl.innerHTML = `<div style="text-align: center; color: var(--text-muted); font-size: 13px; padding: 15px;">No historical cloud records found yet.</div>`;
+        if (result.success && Array.isArray(result.history)) {
+          fullHistoryCache = result.history;
+          renderHistoryList();
         }
       } catch (err) {
-        listEl.innerHTML = `<div style="text-align: center; color: var(--text-muted); font-size: 13px; padding: 15px;">Cloud history unavailable offline.</div>`;
+        document.getElementById('historyList').innerHTML = `<div style="text-align: center; color: var(--text-muted); font-size: 13px; padding: 15px;">Cloud history unavailable offline.</div>`;
       }
     }
 
     function refreshData() {
       const btn = document.getElementById('refreshBtn');
       btn.classList.add('spin');
-      Promise.all([
-        fetchDateData(selectedDate),
-        fetchHistory()
-      ]).finally(() => {
+      Promise.all([fetchDateData(selectedDate), fetchHistory()]).finally(() => {
         setTimeout(() => btn.classList.remove('spin'), 600);
       });
     }
 
-    // --- 4. Service Worker (PWA Installation & Auto-Update) ---
     if ('serviceWorker' in navigator) {
       let refreshing = false;
-
-      // Auto-reload once new service worker activates and takes control
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (!refreshing) {
           refreshing = true;
           window.location.reload();
         }
       });
-
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js').then((reg) => {
-          // Check Vercel for new deployment immediately on app open
           reg.update();
-
-          // Also check for updates when user opens/returns to the app from background
           document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') {
-              reg.update();
-            }
+            if (document.visibilityState === 'visible') reg.update();
           });
-        }).catch((err) => {
-          console.warn('PWA ServiceWorker registration failed:', err);
-        });
+        }).catch((err) => console.warn('PWA ServiceWorker registration failed:', err));
       });
     }
 
-    // Check existing auth in session
     if (sessionStorage.getItem('df_auth') === 'true') {
       showDashboard();
     }

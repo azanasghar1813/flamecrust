@@ -20,6 +20,7 @@ import { modifierRepository } from '../repositories/modifierRepository.js';
 import { printerRepository } from '../repositories/printerRepository.js';
 import { availabilityService } from './availabilityService.js';
 import { kitchenQueueService } from './kitchenQueueService.js';
+import { cloudSalesSyncService } from './cloudSalesSyncService.js';
 import { OrderLifecycleState, normalizeOrderType } from '../constants/orderStates.js';
 import { customerRepository } from '../repositories/customerRepository.js';
 import crypto from 'crypto';
@@ -470,6 +471,7 @@ class OrderCreationService {
 
     // 5. Hydrate and return full order graph
     const hydrated = this._hydrateOrder(result.orderId);
+    cloudSalesSyncService.scheduleSync();
     return hydrated;
   }
 

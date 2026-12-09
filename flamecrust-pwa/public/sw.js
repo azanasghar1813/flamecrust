@@ -1,9 +1,9 @@
-const CACHE_NAME = 'df-sales-cache-v2';
+const CACHE_NAME = 'fc-sales-cache-v4';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/logo.png',
+  '/logo.webp',
   '/icon-192.png',
   '/icon-512.png'
 ];

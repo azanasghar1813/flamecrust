@@ -1,6 +1,7 @@
 import { dbEngine } from '../database/sqlite.js';
 import { activityLogService } from './activityLogService.js';
 import { cashierSessionRepository } from '../repositories/cashierSessionRepository.js';
+import { cloudSalesSyncService } from './cloudSalesSyncService.js';
 
 const toUtcIso = (sqliteTs) => {
   if (!sqliteTs) return null;
@@ -26,6 +27,7 @@ class ShiftService {
     `).run(sessionId, userId, terminalId, numericFloat);
 
     activityLogService.logActivity(userId, 'SHIFT_STARTED', 'SESSION', sessionId, { openingFloat: numericFloat, terminalId });
+    cloudSalesSyncService.scheduleSync();
 
     return this.getActiveShift(userId);
   }
@@ -38,6 +40,7 @@ class ShiftService {
     const numericFloat = Math.max(0, Number(openingFloat) || 0);
     cashierSessionRepository.updateOpeningFloat(sessionId, numericFloat);
     activityLogService.logActivity(userId, 'SHIFT_FLOAT_UPDATED', 'SESSION', sessionId, { openingFloat: numericFloat });
+    cloudSalesSyncService.scheduleSync();
     return this.getActiveShift(userId);
   }
 
@@ -94,6 +97,7 @@ class ShiftService {
     `).run(countedCash, expectedCash, difference, discrepancyNotes, sessionId);
 
     activityLogService.logActivity(userId, 'SHIFT_CLOSED', 'SESSION', sessionId, { countedCash, expectedCash, difference });
+    cloudSalesSyncService.scheduleSync();
 
     return this.getShiftHistory();
   }

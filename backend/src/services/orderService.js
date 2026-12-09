@@ -22,6 +22,7 @@ import { historyCacheService } from './historyCacheService.js';
 import crypto from 'crypto';
 import { dateUtils } from '../utils/dateUtils.js';
 import { orderTotalsService } from './orderTotalsService.js';
+import { cloudSalesSyncService } from './cloudSalesSyncService.js';
 
 
 function orderLineMergeKey(productId, variantId, modifiers, addons, comboComponents, notes) {
@@ -231,6 +232,7 @@ class OrderService {
     orderCacheService.invalidate(orderId);
     try { historyCacheService.invalidateOrder(orderId); } catch { /* optional */ }
     const updated = this.recalculateOrderTotals(orderId);
+    cloudSalesSyncService.scheduleSync();
     return updated;
   }
 
@@ -245,6 +247,7 @@ class OrderService {
     } catch { /* optional */ }
     const updated = this.recalculateOrderTotals(orderId);
     syncService.queueSyncEvent('ORDER', orderId, 'ORDER_UPDATED', { discount_total: discount });
+    cloudSalesSyncService.scheduleSync();
     
     return updated;
   }
@@ -805,6 +808,7 @@ class OrderService {
       orderCacheService.invalidate(orderId);
       syncService.queueSyncEvent('ORDER', orderId, 'DELETE', { order_number: order.order_number });
       releaseTableIfIdle(order.table_id);
+      cloudSalesSyncService.scheduleSync();
       // For deletions, we might want to broadcast a special delete payload
       return { success: true, message: 'Order deleted successfully' };
     });

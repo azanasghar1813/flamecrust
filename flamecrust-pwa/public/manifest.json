@@ -4,8 +4,8 @@
   "description": "Flame Crust Real-time Daily Sales Monitor",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b0f19",
-  "theme_color": "#0b0f19",
+  "background_color": "#eef3ef",
+  "theme_color": "#0b6b4b",
   "orientation": "portrait",
   "icons": [
     {

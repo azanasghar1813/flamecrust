@@ -38,6 +38,12 @@ export default async function handler(req, res) {
       dine_in_orders = 0,
       takeaway_sales = 0,
       takeaway_orders = 0,
+      completed_sales = 0,
+      completed_orders = 0,
+      pending_sales = 0,
+      pending_orders = 0,
+      cancelled_sales = 0,
+      cancelled_orders = 0,
       daily_expenses = 0,
       expenses_count = 0,
       opening_balance = 0,
@@ -57,6 +63,12 @@ export default async function handler(req, res) {
     const numericDineInOrders = Math.max(0, parseInt(dine_in_orders, 10) || 0);
     const numericTakeawaySales = Math.max(0, Number(takeaway_sales) || 0);
     const numericTakeawayOrders = Math.max(0, parseInt(takeaway_orders, 10) || 0);
+    const numericCompletedSales = Math.max(0, Number(completed_sales) || 0);
+    const numericCompletedOrders = Math.max(0, parseInt(completed_orders, 10) || 0);
+    const numericPendingSales = Math.max(0, Number(pending_sales) || 0);
+    const numericPendingOrders = Math.max(0, parseInt(pending_orders, 10) || 0);
+    const numericCancelledSales = Math.max(0, Number(cancelled_sales) || 0);
+    const numericCancelledOrders = Math.max(0, parseInt(cancelled_orders, 10) || 0);
     const numericDailyExpenses = Math.max(0, Number(daily_expenses) || 0);
     const numericExpensesCount = Math.max(0, parseInt(expenses_count, 10) || 0);
     const numericOpeningBalance = Math.max(0, Number(opening_balance) || 0);
@@ -94,6 +106,12 @@ export default async function handler(req, res) {
       .upsert(
         {
           ...baseV2Payload,
+          completed_sales: numericCompletedSales,
+          completed_orders: numericCompletedOrders,
+          pending_sales: numericPendingSales,
+          pending_orders: numericPendingOrders,
+          cancelled_sales: numericCancelledSales,
+          cancelled_orders: numericCancelledOrders,
           daily_expenses: numericDailyExpenses,
           expenses_count: numericExpensesCount,
           opening_balance: numericOpeningBalance,

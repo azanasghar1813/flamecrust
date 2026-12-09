@@ -9,6 +9,7 @@ import { printEngineService } from './services/printEngineService.js';
 import { printerDriverService } from './services/printerDriverService.js';
 import { backupService } from './backup/backupService.js';
 import { socketService } from './services/socketService.js';
+import { cloudSalesSyncService } from './services/cloudSalesSyncService.js';
 process.on('uncaughtException', (err) => {
   console.error('[UNCAUGHT EXCEPTION]', err.name, err.message);
   if (err.stack) console.error(err.stack);
@@ -111,6 +112,7 @@ const startServer = async () => {
     printEngineService.start();
     printerDriverService.ensureRawWorker().catch(e => console.warn('[PrinterDriver] Prewarming worker failed:', e.message));
     backupService.startScheduler();
+    cloudSalesSyncService.startPeriodicSync();
 
     // Start periodic WAL maintenance now that the DB connection is live.
     // Cheap no-op checks every 15 min; only does real work if WAL > 64MB.

@@ -46,6 +46,12 @@ export default async function handler(req, res) {
         let dine_in_orders = 0;
         let takeaway_sales = 0;
         let takeaway_orders = 0;
+        let completed_sales = 0;
+        let completed_orders = 0;
+        let pending_sales = 0;
+        let pending_orders = 0;
+        let cancelled_sales = 0;
+        let cancelled_orders = 0;
         let daily_expenses = 0;
         let expenses_count = 0;
         let opening_balance = 0;
@@ -63,6 +69,12 @@ export default async function handler(req, res) {
           dine_in_orders += Number(row.dine_in_orders || 0);
           takeaway_sales += Number(row.takeaway_sales || 0);
           takeaway_orders += Number(row.takeaway_orders || 0);
+          completed_sales += Number(row.completed_sales || 0);
+          completed_orders += Number(row.completed_orders || 0);
+          pending_sales += Number(row.pending_sales || 0);
+          pending_orders += Number(row.pending_orders || 0);
+          cancelled_sales += Number(row.cancelled_sales || 0);
+          cancelled_orders += Number(row.cancelled_orders || 0);
           daily_expenses = Math.max(daily_expenses, Number(row.daily_expenses || 0));
           expenses_count = Math.max(expenses_count, Number(row.expenses_count || 0));
           opening_balance = Math.max(opening_balance, Number(row.opening_balance || 0));
@@ -75,7 +87,8 @@ export default async function handler(req, res) {
             device_id: row.device_id,
             device_name: row.device_name,
             total_sales: Number(row.total_sales || 0),
-            total_orders: Number(row.total_orders || 0)
+            total_orders: Number(row.total_orders || 0),
+            updated_at: row.updated_at || row.last_sync_at || null
           });
         }
 
@@ -89,6 +102,13 @@ export default async function handler(req, res) {
           dine_in_orders,
           takeaway_sales,
           takeaway_orders,
+          completed_sales,
+          completed_orders,
+          pending_sales,
+          pending_orders,
+          expected_after_completion: total_sales + pending_sales,
+          cancelled_sales,
+          cancelled_orders,
           daily_expenses,
           expenses_count,
           opening_balance,
@@ -135,6 +155,13 @@ export default async function handler(req, res) {
         dine_in_orders: 0,
         takeaway_sales: 0,
         takeaway_orders: 0,
+        completed_sales: 0,
+        completed_orders: 0,
+        pending_sales: 0,
+        pending_orders: 0,
+        expected_after_completion: 0,
+        cancelled_sales: 0,
+        cancelled_orders: 0,
         daily_expenses: 0,
         expenses_count: 0,
         opening_balance: 0,
